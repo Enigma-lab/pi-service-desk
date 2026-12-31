@@ -39,3 +39,12 @@ Never ask users for recovery phrase or password. No KYC accounts, followers or f
 - Admin allowlist: env `ADMIN_PI_USERNAME` (comma-separated), default `Enigma8686`. Set it in Cloudflare Pages variables to change admins.
 - Endpoints: `GET/POST /api/orders` (customer, own orders only), `GET/POST /api/admin/orders` (admin only, 401 without token, 403 non-admin).
 - Orders are marked paid only after server-side Pi payment verification (completed + transaction verified + amount/user match).
+
+## Design Studio phase 3
+- Video studio: design pages become scenes with per-scene duration/transition (fade/slide/zoom), generated WebAudio tone music or uploaded audio, preview play/pause/seek, WebM export via canvas `captureStream` + `MediaRecorder` where supported (honest fallback message otherwise).
+- Docs & whiteboard: document blocks (heading/paragraph/checklist/table/image) with PNG/print-PDF/JSON export; whiteboard sticky notes (drag, recolor), connectors, free-draw strokes, PNG/JSON export. Stored locally.
+- One-page website builder: hero/features/gallery/pricing/FAQ/contact sections, palette/font themes, sandboxed preview, standalone HTML file download. Export only — no hosting claim; contact rendered as text/mailto/tel, external URLs stripped.
+- Share & comments: `functions/api/share.js`. Signed-in Pi user creates a read-only view link; raw 32-byte token shown once, KV stores only its SHA-256 hash (`share:{hash}`) plus owner index. Expiry 1–90 days, owner revoke deletes shared copy, view counter, comments require server-verified Pi identity (username + text + date only, 500 chars, max 200).
+- Writing assistant: rule-based headline/caption/product/CTA templates in English/Arabic with tone options, honestly not AI; insert into design or copy.
+- Library growth: 508 editable templates (4 layout variants x 127 catalog items), 160 icons, 104 stickers, 80 backgrounds.
+- Research note only: feature scope was informed by studying what popular design platforms do; all templates, elements and code are original Nuqta material, with no third-party platform name, logo, templates or assets in the UI.
