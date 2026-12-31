@@ -30,3 +30,10 @@ Deploy the folder to Cloudflare Pages as project `nuqta-service-desk` (no build 
 
 ## Safety
 Never ask users for recovery phrase or password. No KYC accounts, followers or fake engagement. Independent community service; no profit promised.
+
+## Seller dashboard
+- Sign in with Pi as the admin username to see the seller dashboard in Orders/More.
+- Server verifies identity via Pi `GET /v2/me` with the access token; client username is never trusted.
+- Admin allowlist: env `ADMIN_PI_USERNAME` (comma-separated), default `Enigma8686`. Set it in Cloudflare Pages variables to change admins.
+- Endpoints: `GET/POST /api/orders` (customer, own orders only), `GET/POST /api/admin/orders` (admin only, 401 without token, 403 non-admin).
+- Orders are marked paid only after server-side Pi payment verification (completed + transaction verified + amount/user match).
