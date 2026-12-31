@@ -435,6 +435,46 @@ iframe#webFrame{background:#fff}
   <label data-i="addComment"></label><textarea id="shareCommentText" style="min-height:70px"></textarea>
   <div class="rowbtns"><button class="btn" id="shareCommentBtn" type="button" data-i="addComment"></button></div>
 </section>
+<section class="screen" id="scr-market">
+  <h2 class="sec">🛍️ <span data-i="marketplace"></span></h2>
+  <p class="note" data-i="marketNote"></p>
+  <p class="note" id="mktSignNote" data-i="signInMarket"></p>
+  <div class="rowbtns"><input type="search" id="mktSearch" style="flex:2;min-width:160px">
+  <select id="mktCat" style="flex:1"></select><select id="mktSort" style="flex:1"></select></div>
+  <div id="mktGrid" class="grid"></div>
+  <div class="rowbtns"><button class="btn2" id="mktMore" type="button">+24</button></div>
+  <div id="mktDetail"></div>
+  <h2 class="sec">⭐ <span data-i="premiumPlans"></span></h2>
+  <p class="note"><span data-i="noAutoRenew"></span> <b id="mktPremiumState"></b></p>
+  <div class="rowbtns">
+    <button class="btn" type="button" data-plan="monthly" data-i="planMonthly"></button>
+    <button class="btn" type="button" data-plan="quarterly" data-i="planQuarterly"></button>
+    <button class="btn" type="button" data-plan="yearly" data-i="planYearly"></button>
+  </div>
+  <h2 class="sec">🎨 <span data-i="publishListing"></span></h2>
+  <label data-i="listingTitle"></label><input type="text" id="mktTitle" style="width:100%">
+  <div class="row"><div><label data-i="kind"></label><select id="mktKind" style="width:100%">
+    <option value="template-pack" data-i="templatePack"></option><option value="design-service" data-i="designService"></option></select></div>
+  <div><label data-i="listingPrice"></label><input type="number" id="mktPrice" min="1" max="1000" value="10" style="width:100%"></div>
+  <div><label data-i="briefSize"></label><select id="mktPubCat" style="width:100%"></select></div></div>
+  <label data-i="listingDesc"></label><textarea id="mktDesc"></textarea>
+  <label data-i="licenseTerms"></label><textarea id="mktLicense" style="min-height:60px"></textarea>
+  <div class="rowbtns"><button class="btn" id="mktPublish" type="button" data-i="publishListing"></button></div>
+  <h2 class="sec">🧑‍🎨 <span data-i="sellerProfile"></span></h2>
+  <label data-i="specialty"></label><input type="text" id="mktSpecialty" style="width:100%">
+  <label data-i="bio"></label><textarea id="mktBio" style="min-height:60px"></textarea>
+  <div class="rowbtns"><button class="btn2" id="mktSaveProfile" type="button" data-i="saveProfile"></button></div>
+  <div id="mktSellerBox"></div>
+  <h2 class="sec">🔔 <span data-i="notifications"></span> <span id="mktUnread"></span></h2>
+  <div class="rowbtns"><button class="btn2" id="mktMarkRead" type="button" data-i="markRead"></button></div>
+  <div id="mktNotifications"></div>
+  <h2 class="sec">🤝 <span data-i="referral"></span></h2>
+  <p class="note" data-i="referralNote"></p>
+  <p class="note"><span data-i="yourCode"></span>: <b id="mktRefCode">—</b> · <span data-i="referralPoints"></span>: <b id="mktRefPoints">0</b></p>
+  <div class="rowbtns"><input type="text" id="mktRefInput" style="flex:2">
+  <button class="btn2" id="mktRefApply" type="button" data-i="applyCode"></button></div>
+  <div id="mktAdminBox"></div>
+</section>
 <section class="screen" id="scr-order">
   <h2 class="sec" id="ordTitle"></h2>
   <div class="steps"><div class="step on">1 · <span data-i="step1"></span></div><div class="step on">2 · <span data-i="step2"></span></div><div class="step">3 · <span data-i="step3"></span></div></div>
@@ -505,6 +545,7 @@ iframe#webFrame{background:#fff}
   <button data-scr="design"><span class="ni">🎨</span><span data-i="design"></span></button>
   <button data-scr="templates"><span class="ni">📄</span><span data-i="templates"></span></button>
   <button data-scr="orders"><span class="ni">🧾</span><span data-i="orders"></span></button>
+  <button data-scr="market"><span class="ni">🛍️</span><span data-i="market"></span></button>
   <button data-scr="more"><span class="ni">✨</span><span data-i="more"></span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -518,6 +559,8 @@ Object.assign(DICT.en,{"videoStudio": "Video studio", "videoNote": "Turn your de
 Object.assign(DICT.ar,{"videoStudio": "استوديو الفيديو", "videoNote": "حوّل صفحات تصميمك إلى مشاهد. حدّد مدة وانتقال كل مشهد، أضف موسيقى نغمات مولّدة أو صوتك، عاين ثم صدّر WebM حيث يدعم متصفحك التسجيل.", "scene": "مشهد", "durationSec": "ثوانٍ", "transition": "الانتقال", "fade": "تلاشي", "slide": "انزلاق", "zoom": "تكبير", "noneT": "بدون", "addScene": "أضف مشهدًا", "dupScene": "انسخ المشهد", "delScene": "احذف المشهد", "play": "تشغيل", "pause": "إيقاف", "seek": "التنقل", "musicTone": "موسيقى نغمات مولّدة", "uploadAudio": "ارفع صوتك", "exportVideo": "تصدير فيديو WebM", "videoFallback": "تصدير الفيديو غير مدعوم في هذا المتصفح. المعاينة تعمل؛ جرّب متصفحًا يدعم MediaRecorder.", "totalTime": "المدة الكلية", "docsBoard": "المستندات والسبورة", "docsNote": "اكتب مستندات بعناوين وفقرات وقوائم وجداول وصور. السبورة: ملاحظات لاصقة وموصلات ورسم حر. يُحفظ على هذا الجهاز.", "docTitle": "عنوان المستند", "addHeading": "أضف عنوانًا", "addPara": "أضف فقرة", "addCheck": "أضف قائمة", "addTable": "أضف جدولًا", "addImage": "أضف صورة", "exportJson": "تصدير JSON", "whiteboard": "السبورة", "addNote": "أضف ملاحظة لاصقة", "connectNotes": "وصّل الملاحظات", "drawMode": "رسم حر", "clearBoard": "امسح السبورة", "noteText": "نص الملاحظة", "webBuilder": "منشئ موقع صفحة واحدة", "webNote": "ابنِ موقع صفحة واحدة ونزّله ملف HTML مستقلًا. نقطة لا تستضيفه؛ ارفع الملف إلى استضافتك. التواصل يظهر نصًا أو بريدًا أو هاتفًا فقط.", "siteTitle": "عنوان الموقع", "siteTagline": "الشعار النصي", "hero": "الواجهة", "features": "المزايا", "gallery": "المعرض", "pricing": "الأسعار", "faq": "الأسئلة الشائعة", "contactSec": "التواصل", "previewSite": "معاينة الموقع", "downloadHtml": "تنزيل ملف HTML", "sectionText": "نص القسم (عنصر في كل سطر)", "shareComments": "المشاركة والتعليقات", "shareNote": "أنشئ رابط عرض للقراءة فقط لهذا التصميم. من لديه الرابط يستطيع العرض، وبعد دخول Pi التعليق. تستطيع إلغاء الرابط أي وقت. يُحفظ اسمك في Pi والتعليقات فقط.", "createShare": "أنشئ رابط عرض", "revoke": "إلغاء", "expiresDays": "ينتهي بعد أيام", "shareLink": "رابط العرض", "myShares": "روابط مشاركتي", "comments": "التعليقات", "addComment": "أضف تعليقًا", "commentPh": "اكتب تعليقًا", "sharedDesign": "تصميم مشترك", "readOnly": "عرض للقراءة فقط", "shareExpired": "رابط المشاركة غير صالح أو منتهٍ أو ملغي.", "signInComment": "سجّل دخول Pi للتعليق", "views": "مشاهدة", "writingAsst": "مساعد الكتابة", "writingNote": "قوالب كتابة قائمة على قواعد بالإنجليزية والعربية — ليست ذكاءً اصطناعيًا. اختر النوع والأسلوب، ولّد خيارات، أدرجها في تصميمك أو انسخها.", "writeType": "النوع", "headline": "عنوان رئيسي", "caption": "تعليق منشور", "productDesc": "وصف منتج", "cta": "دعوة لاتخاذ إجراء", "tone": "الأسلوب", "friendly": "ودود", "professional": "مهني", "exciting": "حماسي", "luxury": "فاخر", "topicPh": "موضوعك أو منتجك", "generateText": "ولّد النص", "insertDesign": "أدرج في التصميم", "writeLang": "لغة الكتابة", "phase3Note": "المرحلة 3: استوديو فيديو، مستندات وسبورة، منشئ مواقع، روابط مشاركة بتعليقات، مساعد كتابة، وقوالب وعناصر أكثر — كلها أدوات أصلية من نقطة."});
 Object.assign(DICT.en,{"assetLib": "Asset library", "assetNote": "Sign in with Pi to save your images, logos and fonts (max about 700KB each, 50 assets). Insert images into designs; uploaded fonts load in your browser and can be applied to text. Only upload material you have rights to use.", "uploadAsset": "Upload asset", "insert": "Insert", "applyFont": "Use font", "versionHistory": "Version history", "versionNote": "Named versions save locally and, when signed in, on the server. Autosave snapshots are kept on this device.", "versionName": "Version name", "saveVersion": "Save version", "restore": "Restore", "bulkCreate": "Bulk create", "bulkNote": "Paste CSV/TSV with a header row. Put placeholders like {{name}} {{price}} {{date}} in text elements of the current page; one new page is generated per row (max 100).", "bulkData": "CSV / TSV data", "bulkGenerate": "Generate pages", "bulkExportZip": "Export pages ZIP", "printStudio": "Print studio", "printNote": "Preview with bleed (red) and safe margin (teal) guides. Colors are RGB; printed CMYK colors may shift, so order a proof for exact color. Nuqta prepares print-ready design files and design services — physical printing/shipping is not included.", "printProduct": "Print product", "printGuides": "Bleed / safe guides", "printExport": "Export print PNG", "printOrder": "Order print design", "qualityCheck": "Accessibility & quality checker", "qualityNote": "Checks text contrast against the background, tiny text, elements outside safe margins, and leftover placeholders or common spelling slips (English/Arabic basics).", "runCheck": "Run check", "translateDesign": "Translate design", "translateTo": "Translate to", "translateNote": "Dictionary translation of common marketing phrases into 20 languages, preserving layout. Limited vocabulary — untranslated words stay as-is; check before publishing.", "teamFolders": "Team folders", "teamNote": "Create a folder, invite Pi usernames as viewer, commenter or editor, and share projects asynchronously. Roles are enforced on the server. This is not real-time co-editing.", "teamName": "Folder name", "createTeam": "Create folder", "inviteUser": "Pi username", "invite": "Invite", "viewer": "Viewer", "commenter": "Commenter", "editorRole": "Editor", "owner": "Owner", "saveToTeam": "Save design here", "teamCommentPh": "Write a comment…", "caption": "Caption", "hashtags": "Hashtags", "exportCsv": "Export CSV", "exportIcs": "Export calendar (.ics)", "reminders": "Upcoming reminders", "calendar": "Calendar", "noIssues": "No issues found. Nice work!", "contrastIssue": "Low contrast", "tinyText": "Tiny text", "outsideSafe": "Outside safe margin", "placeholderLeft": "Placeholder left", "spellingHint": "Possible spelling", "fixHint": "Fix:", "attachDesign": "Design attached", "members": "Members", "sharedProjects": "Shared projects", "loadDesign": "Open", "signInFirst": "Sign in with Pi first"});
 Object.assign(DICT.ar,{"assetLib": "مكتبة الأصول", "assetNote": "سجّل دخولك بـ Pi لحفظ صورك وشعاراتك وخطوطك (حتى نحو 700KB لكل ملف، 50 أصلًا). أدرج الصور في التصاميم؛ الخطوط المرفوعة تُحمَّل في متصفحك ويمكن تطبيقها على النص. ارفع فقط مواد يحق لك استخدامها.", "uploadAsset": "رفع أصل", "insert": "إدراج", "applyFont": "استخدام الخط", "versionHistory": "سجل الإصدارات", "versionNote": "الإصدارات المسماة تُحفظ محليًا، وعند تسجيل الدخول على الخادم أيضًا. لقطات الحفظ التلقائي تبقى على هذا الجهاز.", "versionName": "اسم الإصدار", "saveVersion": "حفظ إصدار", "restore": "استعادة", "bulkCreate": "إنشاء جماعي", "bulkNote": "الصق CSV/TSV مع صف عناوين. ضع عناصر مثل {{name}} {{price}} {{date}} في نصوص الصفحة الحالية؛ تُنشأ صفحة جديدة لكل صف (حتى 100).", "bulkData": "بيانات CSV / TSV", "bulkGenerate": "إنشاء الصفحات", "bulkExportZip": "تصدير الصفحات ZIP", "printStudio": "استوديو الطباعة", "printNote": "معاينة مع خطوط القص (أحمر) والهامش الآمن (أخضر). الألوان RGB؛ ألوان الطباعة CMYK قد تختلف، فاطلب نسخة تجريبية للدقة. Nuqta تجهز ملفات وخدمات تصميم جاهزة للطباعة — الطباعة الفعلية والشحن غير مشمولين.", "printProduct": "منتج الطباعة", "printGuides": "خطوط القص / الأمان", "printExport": "تصدير PNG للطباعة", "printOrder": "طلب تصميم للطباعة", "qualityCheck": "فاحص الوصول والجودة", "qualityNote": "يفحص تباين النص مع الخلفية، والنص الصغير جدًا، والعناصر خارج الهوامش الآمنة، والعناصر النائبة المتبقية وأخطاء إملائية شائعة (أساسيات عربي/إنجليزي).", "runCheck": "تشغيل الفحص", "translateDesign": "ترجمة التصميم", "translateTo": "الترجمة إلى", "translateNote": "ترجمة قاموسية لعبارات تسويقية شائعة إلى 20 لغة مع الحفاظ على التخطيط. مفردات محدودة — الكلمات غير المترجمة تبقى كما هي؛ راجع قبل النشر.", "teamFolders": "مجلدات الفريق", "teamNote": "أنشئ مجلدًا وادعُ أسماء Pi كمشاهد أو معلّق أو محرر، وشارك المشاريع دون تزامن لحظي. الأدوار تُفرض على الخادم. هذا ليس تحريرًا مشتركًا لحظيًا.", "teamName": "اسم المجلد", "createTeam": "إنشاء مجلد", "inviteUser": "اسم مستخدم Pi", "invite": "دعوة", "viewer": "مشاهد", "commenter": "معلّق", "editorRole": "محرر", "owner": "المالك", "saveToTeam": "حفظ التصميم هنا", "teamCommentPh": "اكتب تعليقًا…", "caption": "التعليق", "hashtags": "الوسوم", "exportCsv": "تصدير CSV", "exportIcs": "تصدير تقويم (.ics)", "reminders": "تذكيرات قادمة", "calendar": "التقويم", "noIssues": "لا مشاكل. عمل جميل!", "contrastIssue": "تباين منخفض", "tinyText": "نص صغير جدًا", "outsideSafe": "خارج الهامش الآمن", "placeholderLeft": "عنصر نائب متبقٍ", "spellingHint": "إملاء محتمل", "fixHint": "الإصلاح:", "attachDesign": "التصميم مرفق", "members": "الأعضاء", "sharedProjects": "المشاريع المشتركة", "loadDesign": "فتح", "signInFirst": "سجّل دخولك بـ Pi أولًا"});
+Object.assign(DICT.en,{"market": "Market", "marketplace": "Creator marketplace", "marketNote": "Original template packs and design services from Pi creators. Every listing is moderated before it appears. Creators receive 80% of each sale, recorded in their ledger as pending manual payout; Nuqta keeps 20%. No payout is automatic.", "publishListing": "Publish current design", "listingTitle": "Listing title", "listingDesc": "Description", "listingPrice": "Price in Pi", "licenseTerms": "License terms", "kind": "Type", "templatePack": "Template pack", "designService": "Design service", "pendingModeration": "Pending moderation", "approved": "Approved", "rejected": "Rejected", "buyNow": "Buy with Pi", "owned": "Owned", "downloadCopy": "Open my copy", "seller": "Seller", "follow": "Follow", "following": "Following", "wishlist": "Wishlist", "reviews": "Reviews", "verifiedReview": "Verified purchase review", "writeReview": "Write a review", "rating": "Rating", "report": "Report", "reportReason": "Why are you reporting this listing?", "sales": "Sales", "earnings": "Earnings", "pendingPayout": "Pending manual payout", "creatorShare": "Your 80% share", "platformShare": "Platform 20%", "myListings": "My listings", "myPurchases": "My purchases", "sellerProfile": "Seller profile", "bio": "Bio", "specialty": "Specialty", "saveProfile": "Save profile", "premiumPlans": "Premium plans", "planMonthly": "Monthly · 10 π · 30 days", "planQuarterly": "Quarterly · 25 π · 90 days", "planYearly": "Yearly · 80 π · 365 days", "noAutoRenew": "One-time Pi payment. No auto-renew; buy again to extend.", "premiumUntil": "Premium until", "notifications": "Notifications", "markRead": "Mark all read", "noNotifications": "No notifications yet.", "referral": "Referral", "referralNote": "Share your code. When a referred friend buys Premium, you get 50 thank-you points and they get 20. Points have no cash or Pi value and cannot be withdrawn.", "yourCode": "Your code", "enterCode": "Enter a referral code", "applyCode": "Apply code", "referralPoints": "Referral points", "moderationQueue": "Moderation queue", "approve": "Approve", "reject": "Reject", "analytics": "Admin analytics", "sortNew": "Newest", "sortPriceLow": "Price: low to high", "sortPriceHigh": "Price: high to low", "sortRating": "Top rated", "sortSales": "Best selling", "allCategories": "All categories", "searchMarket": "Search marketplace", "noListings": "No approved listings yet. Be the first creator.", "signInMarket": "Sign in with Pi to publish, buy, review and see notifications.", "payoutManualNote": "Payouts are manual and pending until Nuqta pays the creator outside automatic app payments. The ledger records what is owed.", "license": "License", "viewSeller": "View seller", "close": "Close", "phase5Note": "Phase 5: creator marketplace with moderation, verified reviews, premium plans, notifications, referrals and admin analytics."});
+Object.assign(DICT.ar,{"market": "السوق", "marketplace": "سوق المبدعين", "marketNote": "حزم قوالب وخدمات تصميم أصلية من مبدعي Pi. كل إعلان يمر بالمراجعة قبل ظهوره. يحصل المبدع على 80% من كل بيع تُسجل في دفتره كدفعة يدوية معلقة، وتحتفظ Nuqta بـ20%. لا توجد دفعات تلقائية.", "publishListing": "انشر التصميم الحالي", "listingTitle": "عنوان الإعلان", "listingDesc": "الوصف", "listingPrice": "السعر بـ Pi", "licenseTerms": "شروط الترخيص", "kind": "النوع", "templatePack": "حزمة قوالب", "designService": "خدمة تصميم", "pendingModeration": "بانتظار المراجعة", "approved": "معتمد", "rejected": "مرفوض", "buyNow": "اشترِ بـ Pi", "owned": "مملوك", "downloadCopy": "افتح نسختي", "seller": "البائع", "follow": "تابع", "following": "تتابعه", "wishlist": "المفضلة", "reviews": "التقييمات", "verifiedReview": "تقييم شراء موثق", "writeReview": "اكتب تقييمًا", "rating": "التقييم", "report": "إبلاغ", "reportReason": "لماذا تبلغ عن هذا الإعلان؟", "sales": "المبيعات", "earnings": "الأرباح", "pendingPayout": "دفعة يدوية معلقة", "creatorShare": "حصتك 80%", "platformShare": "حصة المنصة 20%", "myListings": "إعلاناتي", "myPurchases": "مشترياتي", "sellerProfile": "ملف البائع", "bio": "نبذة", "specialty": "التخصص", "saveProfile": "احفظ الملف", "premiumPlans": "خطط Premium", "planMonthly": "شهري · 10 π · 30 يومًا", "planQuarterly": "ربع سنوي · 25 π · 90 يومًا", "planYearly": "سنوي · 80 π · 365 يومًا", "noAutoRenew": "دفعة Pi واحدة. لا تجديد تلقائي؛ اشترِ مجددًا للتمديد.", "premiumUntil": "Premium حتى", "notifications": "الإشعارات", "markRead": "علّم الكل كمقروء", "noNotifications": "لا إشعارات بعد.", "referral": "الإحالة", "referralNote": "شارك رمزك. عندما يشتري صديق أحلته Premium تحصل على 50 نقطة شكر ويحصل هو على 20. النقاط بلا قيمة نقدية أو Pi ولا يمكن سحبها.", "yourCode": "رمزك", "enterCode": "أدخل رمز إحالة", "applyCode": "طبّق الرمز", "referralPoints": "نقاط الإحالة", "moderationQueue": "قائمة المراجعة", "approve": "اعتمد", "reject": "ارفض", "analytics": "تحليلات الإدارة", "sortNew": "الأحدث", "sortPriceLow": "السعر: من الأقل", "sortPriceHigh": "السعر: من الأعلى", "sortRating": "الأعلى تقييمًا", "sortSales": "الأكثر مبيعًا", "allCategories": "كل الفئات", "searchMarket": "ابحث في السوق", "noListings": "لا إعلانات معتمدة بعد. كن أول مبدع.", "signInMarket": "سجّل دخولك بـ Pi للنشر والشراء والتقييم ورؤية الإشعارات.", "payoutManualNote": "الدفعات يدوية ومعلقة حتى تدفع Nuqta للمبدع خارج الدفعات التلقائية داخل التطبيق. الدفتر يسجل المستحق.", "license": "الترخيص", "viewSeller": "عرض البائع", "close": "إغلاق", "phase5Note": "المرحلة 5: سوق مبدعين مع مراجعة وتقييمات موثقة وخطط Premium وإشعارات وإحالات وتحليلات إدارة."});
 Object.keys(DICT).forEach(l=>{Object.keys(DICT.en).forEach(k=>{if(!(k in DICT[l]))DICT[l][k]=DICT.en[k]})});
 const SERVICES=[
 {id:"translation",emo:"🌍",cat:"translation",price:10,del:"24h",name:{en:"Short Translation",ar:"ترجمة قصيرة",fr:"Traduction courte",es:"Traducción corta"},desc:{en:"Up to 300 words, human-checked, natural tone.",ar:"حتى 300 كلمة، مراجعة بشرية وأسلوب طبيعي.",fr:"Jusqu'à 300 mots, relu par un humain, ton naturel.",es:"Hasta 300 palabras, revisión humana, tono natural."}},
@@ -767,7 +810,7 @@ async function piAuth(){
  if(!piReady()){toast(t("piOnly"));return null}
  try{Pi.init({version:"2.0",sandbox:false});
  const auth=await Pi.authenticate(["username","payments"],onIncomplete);
- username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();return auth;
+ username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();if(window.p5OnSignIn)p5OnSignIn();return auth;
  }catch(e){toast(t("error"));return null}
 }
 function onIncomplete(payment){
@@ -2783,7 +2826,7 @@ function applyLang(){
  $("#cats").innerHTML=["all","writing","translation","business","bundle"].map(c=>`<button class="cat ${cat===c?"on":""}" data-cat="${c}">${t(c)}</button>`).join("");
  $$("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;applyLang()});
  $("#langNote").textContent=LANGS.map(l=>l[1]).join(" · ");
- renderServices();renderDesign();if(edProject){initPhase2();renderEditorTemplates();edRender();edRenderLayers();edRenderPages();renderPlanner();renderPhase3();renderPhase4()}renderTemplates();renderOrders();renderUser();renderVotes();
+ renderServices();renderDesign();if(edProject){initPhase2();renderEditorTemplates();edRender();edRenderLayers();edRenderPages();renderPlanner();renderPhase3();renderPhase4();renderPhase5()}renderTemplates();renderOrders();renderUser();renderVotes();
  if(current)openOrderKeep();
 }
 function openOrderKeep(){$("#ordTitle").textContent=loc(current.name);$("#ordPrice").textContent=fmtN(current.price)+" π"}
@@ -2822,8 +2865,263 @@ function init(){
  initEditor();
  initPhase3();
  initPhase4();
+ initPhase5();
  applyLang();
 }
+/* ===== Nuqta Design Studio phase 5: creator marketplace (original) ===== */
+/* Library growth: +127 templates (6th layout), +80 elements */
+(function(){
+ const extraIcons=[["crown2","M8 78l-4-44 26 18L50 16l20 36 26-18-4 44zM14 88h72v8H14z"],
+ ["rocket2","M50 2c18 14 26 36 22 62l-22 14-22-14C24 38 32 16 50 2zM50 30a10 10 0 1010 10 10 10 0 00-10-10zM28 70L8 92l24-4M72 70l20 22-24-4"],
+ ["shield2","M50 4l38 12v30c0 26-16 42-38 52C28 88 12 72 12 46V16zM34 50l12 12 22-24-6-6-16 17-6-6z"],
+ ["gift2","M14 42h72v54H14zM8 26h84v16H8zM44 26h12v70H44zM50 26c-16 0-24-6-24-14S36 2 44 8l6 12 6-12c8-6 18-2 18 4S66 26 50 26z"],
+ ["camera2","M10 32h18l8-12h28l8 12h18v56H10zM50 44a18 18 0 1018 18 18 18 0 00-18-18z"],
+ ["music2","M38 82a14 12 0 1114-12 14 12 0 01-14 12zM52 70V14l40-8v52a14 12 0 1114-12 14 12 0 01-14 12V22L52 30z"],
+ ["book2","M18 8h56a10 10 0 0110 10v74H28a10 10 0 01-10-10zM18 82a10 10 0 0110-10h56v20H28a10 10 0 01-10-10z"],
+ ["leaf2","M86 14C46 16 20 36 16 76c-1 8 2 12 10 12 38-2 58-32 60-74zM22 88C34 58 54 38 80 24l6-4-4 8C62 46 42 68 30 92z"],
+ ["sun2","M50 30a20 20 0 1020 20 20 20 0 00-20-20zM46 2h8v16h-8zM46 82h8v16h-8zM2 46h16v8H2zM82 46h16v8H82zM14 20l6-6 12 12-6 6zM74 74l12 12-6 6-12-12zM80 14l6 6-12 12-6-6zM26 74L14 86l-6-6 12-12z"],
+ ["chat2","M12 14h76v52H44L22 88V66H12zM28 34h44v8H28zM28 48h30v8H28z"]];
+ extraIcons.forEach((b,i)=>{["fill","outline","badge","duo"].forEach((st,j)=>
+  ED_ICONS.push({name:b[0],path:b[1],style:st,id:"icon-p5-"+i+"-"+j}))});
+ ED_STICKERS2.push("🛍️","🏪","💎","👑","🚀","🛡️","🎁","📷","🎵","📚","🌿","☀️","💬","🧾","⭐","🏆","🎨","🖼️","✂️","📌");
+ for(let i=0;i<20;i++){const p=PALS[(i*3+2)%PALS.length];
+  ED_BG.push({type:i%2?"pattern":"gradient",c1:p[2],c2:p[0],name:(i%2?"Pattern ":"Gradient ")+"P5-"+(i+1)})}
+})();
+const _p5Templates=edTemplates;
+edTemplates=function(){
+ const out=_p5Templates();
+ DESIGN.forEach((x,i)=>{out.push({id:x.id+"-t5",cat:x.cat,niche:x.niches[(i+1)%x.niches.length],
+  niches:x.niches,style:x.styles[(i+1)%x.styles.length],format:x.formats[(i+1)%x.formats.length],
+  pal:(x.pal+17)%PALS.length,layout:5,premium:i%3===1,
+  name:loc(x.name)+" · 6",icon:x.icon,base:x})});
+ return out;
+};
+const _p5Layout=edLayoutElements;
+edLayoutElements=function(tpl,headline,sub,cta){
+ if(tpl.layout!==5)return _p5Layout(tpl,headline,sub,cta);
+ const [a,b,c]=PALS[tpl.pal%PALS.length],W=edProject.w,H=edProject.h,rtl=RTL.has(lang);
+ edPage().bg={type:"gradient",c1:a,c2:"#24313a"};
+ const align=rtl?"right":"left",x0=rtl?W*.11:W*.07;
+ return [edEl("shape",{shape:"rect",x:W*.06,y:H*.08,w:W*.88,h:H*.84,fill:"#ffffff",opacity:.96}),
+  edEl("shape",{shape:"rect",x:W*.06,y:H*.08,w:W*.88,h:16,fill:b}),
+  edEl("sticker",{text:tpl.icon,x:x0,y:H*.14,w:W*.14,h:W*.14,size:W*.11}),
+  edEl("text",{text:headline,x:x0,y:H*.30,w:W*.80,h:H*.24,size:Math.max(42,W*.068),bold:true,color:"#24313a",align}),
+  edEl("shape",{shape:"divider",variant:"div-dots",x:x0,y:H*.56,w:W*.5,h:30,fill:a}),
+  edEl("text",{text:sub,x:x0,y:H*.62,w:W*.78,h:H*.13,size:Math.max(24,W*.03),color:"#40525c",align}),
+  edEl("shape",{shape:"badge",x:x0,y:H*.80,w:W*.34,h:72,fill:b}),
+  edEl("text",{text:cta,x:x0+16,y:H*.80+14,w:W*.30,h:44,size:30,bold:true,color:"#24313a"})];
+};
+/* ---- marketplace state ---- */
+let mktListings=[],mktMe=null,mktLimit=24,mktAdmin=null;
+const MKT_CATS=["social","branding","marketing","documents","career","events","planners","video","photo","service","other"];
+async function p5NeedAuth(){if(accessToken)return true;const a=await piAuth();
+ if(!a)toast(t("signInMarket"));return !!a}
+async function mktPost(body){return apiAuth("/api/marketplace",{method:"POST",body:JSON.stringify(body)})}
+async function loadMarketplace(){
+ try{const r=await fetch("/api/marketplace?type=listings");const d=await r.json();
+  mktListings=d.listings||[]}catch(e){mktListings=[]}
+ renderPhase5();
+}
+async function loadMktMe(){
+ if(!accessToken){mktMe=null;mktAdmin=null;renderPhase5();return}
+ try{mktMe=await apiAuth("/api/marketplace?type=me");
+  if(mktMe.subscription&&!mktMe.subscription.expired){edPremiumServer=true;
+   localStorage.setItem("psd-editor-premium","1")}
+  if(mktMe.isAdmin){try{mktAdmin=await apiAuth("/api/marketplace?type=admin")}catch(e){mktAdmin=null}}
+ }catch(e){mktMe=null}
+ renderPhase5();renderEditorTemplates();
+}
+window.p5OnSignIn=function(){loadMktMe()};
+function mktFiltered(){
+ const q=(($("#mktSearch")||{}).value||"").toLowerCase();
+ const cat=($("#mktCat")||{}).value||"all",sort=($("#mktSort")||{}).value||"new";
+ let list=mktListings.filter(x=>(cat==="all"||x.category===cat)&&
+  (x.title+" "+x.description+" "+x.seller+" "+x.niche+" "+x.category).toLowerCase().includes(q));
+ if(sort==="priceLow")list.sort((a,b)=>a.price-b.price);
+ else if(sort==="priceHigh")list.sort((a,b)=>b.price-a.price);
+ else if(sort==="rating")list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+ else if(sort==="sales")list.sort((a,b)=>(b.sales||0)-(a.sales||0));
+ else list.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ return list;
+}
+function mktOwned(id){return !!(mktMe&&mktMe.purchases.some(x=>x.listingId===id))}
+function renderPhase5(){
+ const grid=$("#mktGrid");if(!grid)return;
+ const catSel=$("#mktCat");
+ if(catSel){
+  const cv=catSel.value||"all",sv=($("#mktSort")||{}).value||"new",pv=($("#mktPubCat")||{}).value||"social";
+  catSel.innerHTML=[`<option value="all">${t("allCategories")}</option>`]
+   .concat(MKT_CATS.map(c=>`<option value="${c}">${esc(c)}</option>`)).join("");
+  $("#mktPubCat").innerHTML=MKT_CATS.map(c=>`<option value="${c}">${esc(c)}</option>`).join("");
+  $("#mktSort").innerHTML=[["new","sortNew"],["priceLow","sortPriceLow"],["priceHigh","sortPriceHigh"],
+   ["rating","sortRating"],["sales","sortSales"]].map(x=>`<option value="${x[0]}">${t(x[1])}</option>`).join("");
+  $("#mktSearch").placeholder=t("searchMarket");
+  const lic=$("#mktLicense");if(lic&&!lic.value)lic.value="Personal and commercial use in your own projects; no resale or redistribution of the files.";
+  catSel.value=cv;$("#mktSort").value=sv;$("#mktPubCat").value=pv;
+ }
+ const list=mktFiltered(),wish=(mktMe&&mktMe.wishlist)||[],follows=(mktMe&&mktMe.follows)||[];
+ grid.innerHTML=list.length?list.slice(0,mktLimit).map(x=>`<article class="tplcard">
+  ${x.preview?`<img src="${esc(x.preview)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:10px">`
+   :`<div style="height:150px;border-radius:10px;background:linear-gradient(135deg,#0e7c7b,#ffb703);display:flex;align-items:center;justify-content:center;font-size:54px">🎨</div>`}
+  <b>${esc(x.title)}</b><br><small>${esc(x.category)} · #${esc(x.niche||"")} · ${x.kind==="service"?t("designService"):t("templatePack")}</small>
+  <p>${esc(x.description)}</p>
+  <div class="meta"><span>⭐ ${fmtN(x.rating||0)} (${fmtN(x.reviewCount||0)})</span><span>🛒 ${fmtN(x.sales||0)} ${t("sales")}</span></div>
+  <div class="price">${fmtN(x.price)} π</div>
+  <small>${t("seller")}: @${esc(x.seller)}</small>
+  <div class="rowbtns">
+   <button class="btn" type="button" data-mkt-buy="${esc(x.id)}">${mktOwned(x.id)?t("owned"):t("buyNow")}</button>
+   <button class="btnGhost" type="button" data-mkt-wish="${esc(x.id)}">${wish.includes(x.id)?"♥":"♡"} ${t("wishlist")}</button>
+   <button class="btnGhost" type="button" data-mkt-follow="${esc(x.seller)}">${follows.includes(String(x.seller).toLowerCase())?t("following"):t("follow")}</button>
+   <button class="btnGhost" type="button" data-mkt-detail="${esc(x.id)}">${t("preview")}</button>
+  </div></article>`).join(""):`<p class="note">${t("noListings")}</p>`;
+ const more=$("#mktMore");if(more)more.style.display=list.length>mktLimit?"":"none";
+ $$("[data-mkt-buy]").forEach(b=>b.onclick=()=>mktBuy(b.dataset.mktBuy));
+ $$("[data-mkt-wish]").forEach(b=>b.onclick=async()=>{if(!await p5NeedAuth())return;
+  try{await mktPost({action:"wishlist",listingId:b.dataset.mktWish});loadMktMe()}catch(e){toast(t("error"))}});
+ $$("[data-mkt-follow]").forEach(b=>b.onclick=async()=>{if(!await p5NeedAuth())return;
+  try{await mktPost({action:"follow",seller:b.dataset.mktFollow});loadMktMe()}catch(e){toast(t("error"))}});
+ $$("[data-mkt-detail]").forEach(b=>b.onclick=()=>mktDetail(b.dataset.mktDetail));
+ /* premium + referral + notifications */
+ const ps=$("#mktPremiumState");
+ if(ps)ps.textContent=mktMe&&mktMe.subscription&&!mktMe.subscription.expired
+  ?"⭐ "+t("premiumUntil")+" "+fmtD(mktMe.subscription.expiresAt):"";
+ if(mktMe){
+  $("#mktRefCode").textContent=mktMe.referral.code;
+  $("#mktRefPoints").textContent=fmtN(mktMe.referral.points);
+  $("#mktUnread").textContent=mktMe.unread?"("+fmtN(mktMe.unread)+")":"";
+  if(document.activeElement!==$("#mktBio"))$("#mktBio").value=mktMe.profile.bio||"";
+  if(document.activeElement!==$("#mktSpecialty"))$("#mktSpecialty").value=mktMe.profile.specialty||"";
+  $("#mktNotifications").innerHTML=mktMe.notifications.length?mktMe.notifications.map(n=>
+   `<div class="order">${n.read?"":"<b>•</b> "}<b>${esc(n.title)}</b><br><small>${esc(n.body)} · ${fmtD(n.createdAt)}</small></div>`).join("")
+   :`<p class="note">${t("noNotifications")}</p>`;
+  $("#mktSellerBox").innerHTML=`<h3>${t("earnings")}</h3>
+   <p class="note">🛒 ${t("sales")}: ${fmtN(mktMe.sales.length)} · ${t("creatorShare")}: ${fmtN(mktMe.earnings.creatorShare)} π ·
+   ${t("pendingPayout")}: ${fmtN(mktMe.earnings.pendingPayout)} π<br><small>${t("payoutManualNote")}</small></p>
+   <h3>${t("myListings")}</h3>${mktMe.listings.length?mktMe.listings.map(x=>
+    `<div class="order"><b>${esc(x.title)}</b> · ${fmtN(x.price)} π · ${t(x.status==="pending"?"pendingModeration":x.status)} · 🛒 ${fmtN(x.sales||0)}</div>`).join("")
+    :`<p class="note">${t("noListings")}</p>`}
+   <h3>${t("myPurchases")}</h3>${mktMe.purchases.length?mktMe.purchases.map(x=>
+    `<div class="order"><b>${esc(x.title)}</b> · ${fmtN(x.amount)} π · @${esc(x.seller)}
+     <div class="rowbtns"><button class="btn2" type="button" data-mkt-open="${esc(x.listingId)}">${t("downloadCopy")}</button></div></div>`).join("")
+    :`<p class="note">${t("noOrders")}</p>`}
+   ${mktMe.ledger.length?`<h3>${t("earnings")}</h3>`+mktMe.ledger.map(x=>
+    `<div class="order"><b>${esc(x.title)}</b><br>${fmtN(x.amount)} π · ${t("creatorShare")} ${fmtN(x.creatorShare)} π · ${t("platformShare")} ${fmtN(x.platformShare)} π · ${esc(x.payoutStatus)}</div>`).join(""):""}`;
+  $$("[data-mkt-open]").forEach(b=>b.onclick=()=>mktOpenCopy(b.dataset.mktOpen));
+ }else{
+  $("#mktNotifications").innerHTML=`<p class="note">${t("signInMarket")}</p>`;
+  $("#mktSellerBox").innerHTML="";
+ }
+ /* admin */
+ const ab=$("#mktAdminBox");
+ if(ab){
+  if(mktAdmin){
+   const a=mktAdmin.analytics;
+   ab.innerHTML=`<h2 class="sec">🛡️ ${t("moderationQueue")} (${fmtN(mktAdmin.moderation.length)})</h2>
+   ${mktAdmin.moderation.map(x=>`<div class="order"><b>${esc(x.title)}</b> · ${fmtN(x.price)} π · @${esc(x.seller)}
+    <p>${esc(x.description)}</p><small>${t("license")}: ${esc(x.license)}</small>
+    <div class="rowbtns"><button class="btn" type="button" data-mkt-approve="${esc(x.id)}">${t("approve")}</button>
+    <button class="btnGhost" type="button" data-mkt-reject="${esc(x.id)}">${t("reject")}</button></div></div>`).join("")}
+   ${mktAdmin.reports.length?`<h3>${t("report")} (${fmtN(mktAdmin.reports.length)})</h3>`+
+    mktAdmin.reports.map(r=>`<div class="order"><b>${esc(r.title)}</b><br><small>@${esc(r.reporter)}: ${esc(r.reason)}</small></div>`).join(""):""}
+   <h2 class="sec">📊 ${t("analytics")}</h2>
+   <p class="note">${t("orders")}: ${fmtN(a.orders)} (${Object.entries(a.ordersByStatus).map(x=>esc(x[0])+": "+fmtN(x[1])).join(" · ")})<br>
+   ${t("earnings")}: ${fmtN(a.orderRevenuePi)} π · ${t("marketplace")}: ${fmtN(a.marketplaceSales)} ${t("sales")} / ${fmtN(a.marketplaceGrossPi)} π<br>
+   ${t("pendingPayout")}: ${fmtN(a.creatorPendingPi)} π · ${t("platformShare")}: ${fmtN(a.platformSharePi)} π<br>
+   ⭐ ${t("premiumPlans")}: ${fmtN(a.premiumSubscribers)} · ${fmtN(a.subscriptionRevenuePi)} π<br>
+   ${t("myListings")}: ${fmtN(a.listings)} (${Object.entries(a.listingsByStatus).map(x=>esc(x[0])+": "+fmtN(x[1])).join(" · ")})<br>
+   ${t("reviews")}: ${fmtN(a.reviews)} · ${t("report")}: ${fmtN(a.reports)}<br>
+   ${a.topCategories.map(x=>esc(x[0])+": "+fmtN(x[1])).join(" · ")}</p>`;
+   $$("[data-mkt-approve]").forEach(b=>b.onclick=()=>mktModerate(b.dataset.mktApprove,"approve"));
+   $$("[data-mkt-reject]").forEach(b=>b.onclick=()=>mktModerate(b.dataset.mktReject,"reject"));
+  }else ab.innerHTML="";
+ }
+}
+async function mktModerate(id,decision){
+ try{await mktPost({action:"moderate",listingId:id,decision});
+  toast(t("success"));await loadMarketplace();await loadMktMe()}catch(e){toast(t("error"))}
+}
+async function mktOpenCopy(id){
+ if(!await p5NeedAuth())return;
+ try{const d=await mktPost({action:"download",listingId:id});
+  if(d.project&&d.project.pages){edSnapshot();edProject=JSON.parse(JSON.stringify(d.project));
+   edProject.id="proj-"+Date.now().toString(36);edProject.page=0;edSel=null;edChanged();show("editor")}
+  toast(t("success"))}catch(e){toast(t("error"))}
+}
+async function mktBuy(id){
+ const x=mktListings.find(v=>v.id===id);if(!x)return;
+ if(mktOwned(id)){mktOpenCopy(id);return}
+ if(!await p5NeedAuth())return;
+ payFor({id:"marketplace-"+id,price:x.price,name:"Nuqta marketplace: "+x.title},async(paymentId,txid)=>{
+  try{const d=await mktPost({action:"buy",listingId:id,paymentId:paymentId||"",txid:txid||""});
+   toast(t("success"));await loadMarketplace();await loadMktMe();
+   if(d.project&&d.project.pages){edSnapshot();edProject=JSON.parse(JSON.stringify(d.project));
+    edProject.id="proj-"+Date.now().toString(36);edProject.page=0;edSel=null;edChanged();show("editor")}}
+  catch(e){toast(t("error"))}});
+}
+async function mktDetail(id){
+ const x=mktListings.find(v=>v.id===id);if(!x)return;
+ let reviews=[],seller=null;
+ try{reviews=(await (await fetch("/api/marketplace?type=reviews&listingId="+encodeURIComponent(id))).json()).reviews||[]}catch(e){}
+ try{seller=await (await fetch("/api/marketplace?type=seller&seller="+encodeURIComponent(x.seller))).json()}catch(e){}
+ $("#mktDetail").innerHTML=`<div class="order"><h3>${esc(x.title)}</h3>
+  <p>${esc(x.description)}</p><small>${t("license")}: ${esc(x.license)}</small>
+  <p><small>${t("seller")}: @${esc(x.seller)}${seller?` · ${esc(seller.profile.specialty||"")} · ${esc(seller.profile.bio||"")} · ${fmtN(seller.followers)} ${t("follow")} · ${fmtN(seller.sales)} ${t("sales")}`:""}</small></p>
+  <h3>⭐ ${t("reviews")}</h3>
+  ${reviews.length?reviews.map(r=>`<div class="order"><b>${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</b> @${esc(r.buyer)} · ${t("verifiedReview")}<br>${esc(r.comment)}</div>`).join(""):`<p class="note">${t("reviews")}: 0</p>`}
+  ${mktOwned(id)?`<label>${t("rating")}</label><select id="mktRating" style="width:100%">
+    ${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select>
+   <label>${t("writeReview")}</label><textarea id="mktReviewText" style="min-height:60px"></textarea>
+   <div class="rowbtns"><button class="btn" id="mktReviewBtn" type="button">${t("writeReview")}</button></div>`:""}
+  <div class="rowbtns"><button class="btnGhost" id="mktReportBtn" type="button">🚩 ${t("report")}</button>
+  <button class="btnGhost" id="mktDetailClose" type="button">${t("close")}</button></div></div>`;
+ $("#mktDetailClose").onclick=()=>{$("#mktDetail").innerHTML=""};
+ $("#mktReportBtn").onclick=async()=>{if(!await p5NeedAuth())return;
+  const reason=prompt(t("reportReason"));if(!reason)return;
+  try{await mktPost({action:"report",listingId:id,reason});toast(t("success"))}catch(e){toast(t("error"))}};
+ const rb=$("#mktReviewBtn");
+ if(rb)rb.onclick=async()=>{try{await mktPost({action:"review",listingId:id,
+   rating:parseInt($("#mktRating").value,10),comment:$("#mktReviewText").value});
+   toast(t("success"));loadMarketplace();mktDetail(id)}catch(e){toast(t("error"))}};
+ $("#mktDetail").scrollIntoView({behavior:"smooth"});
+}
+function initPhase5(){
+ const search=$("#mktSearch");if(!search)return;
+ search.oninput=()=>{mktLimit=24;renderPhase5()};
+ $("#mktCat").onchange=()=>{mktLimit=24;renderPhase5()};
+ $("#mktSort").onchange=renderPhase5;
+ $("#mktMore").onclick=()=>{mktLimit+=24;renderPhase5()};
+ $$("[data-plan]").forEach(b=>b.onclick=async()=>{
+  if(!await p5NeedAuth())return;
+  const plans={monthly:10,quarterly:25,yearly:80},plan=b.dataset.plan;
+  payFor({id:"premium-"+plan,price:plans[plan],name:"Nuqta Premium "+plan},async(paymentId,txid)=>{
+   try{await mktPost({action:"subscribe",plan,paymentId:paymentId||"",txid:txid||""});
+    edPremiumServer=true;localStorage.setItem("psd-editor-premium","1");
+    toast(t("success"));loadMktMe();renderEditorTemplates()}catch(e){toast(t("error"))}});});
+ $("#mktPublish").onclick=async()=>{
+  if(!await p5NeedAuth())return;
+  let preview="";try{const c=$("#edCanvas");const t2=document.createElement("canvas");
+   t2.width=480;t2.height=Math.max(120,Math.round(480*c.height/c.width));
+   t2.getContext("2d").drawImage(c,0,0,t2.width,t2.height);
+   preview=t2.toDataURL("image/jpeg",.72)}catch(e){}
+  try{await mktPost({action:"publish",title:$("#mktTitle").value,
+   description:$("#mktDesc").value,license:$("#mktLicense").value,
+   price:parseFloat($("#mktPrice").value)||0,category:$("#mktPubCat").value,
+   kind:$("#mktKind").value,niche:"",preview,project:edProject});
+   toast(t("pendingModeration"));loadMktMe()}catch(e){toast(t("error"))}};
+ $("#mktSaveProfile").onclick=async()=>{if(!await p5NeedAuth())return;
+  try{await mktPost({action:"profile",bio:$("#mktBio").value,specialty:$("#mktSpecialty").value});
+   toast(t("success"));loadMktMe()}catch(e){toast(t("error"))}};
+ $("#mktMarkRead").onclick=async()=>{if(!await p5NeedAuth())return;
+  try{await mktPost({action:"notificationsRead"});loadMktMe()}catch(e){toast(t("error"))}};
+ $("#mktRefApply").onclick=async()=>{if(!await p5NeedAuth())return;
+  try{await mktPost({action:"referral",code:$("#mktRefInput").value.trim()});
+   toast(t("success"));loadMktMe()}catch(e){toast(t("error"))}};
+ const ref=new URLSearchParams(location.search).get("ref");
+ if(ref)$("#mktRefInput").value=ref;
+ loadMarketplace();
+ if(accessToken)loadMktMe();
+}
+
 document.addEventListener("DOMContentLoaded",init);
 </script>
 </body>

@@ -40,7 +40,10 @@ export async function onRequestGet(context) {
   const user = await verifyPiUser(request);
   if (user.error) return json({ error: user.error }, user.status);
   const rec = await env.ORDERS.get(`entitlement:${ownerKey(user)}:${PRODUCT}`, "json");
-  return json({ ok: true, premium: !!(rec && rec.premium), product: PRODUCT });
+  const sub = await env.ORDERS.get(`subscription:${user.username.toLowerCase()}`, "json");
+  const subActive = !!(sub && new Date(sub.expiresAt) > new Date());
+  return json({ ok: true, premium: !!((rec && rec.premium) || subActive),
+    product: PRODUCT, subscription: subActive ? sub : null });
 }
 
 export async function onRequestPost(context) {
