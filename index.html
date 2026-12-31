@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pi Service Desk</title>
+<title>Nuqta Service Desk</title>
 <meta name="description" content="Digital micro-services paid in Pi: translation, writing, templates and merchant mini-pages.">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
@@ -79,7 +79,7 @@ footer{color:var(--muted);font-size:14.5px;line-height:1.7;margin-top:34px;text-
 <div class="wrap">
 <header>
   <div class="brand"><div class="mascot" aria-hidden="true"><i></i></div>
-  <div><h1>Pi Service Desk</h1><div class="tag" data-i="tag"></div></div></div>
+  <div><h1>Nuqta Service Desk</h1><div class="tag" data-i="tag"></div></div></div>
   <div class="tools">
     <select id="langSel" aria-label="Language"></select>
     <button class="iconbtn" id="themeBtn" type="button">◐</button>
@@ -223,12 +223,12 @@ function renderOrders(){
  const o=orders();$("#loyaltyPts").textContent=fmtN(o.filter(x=>x.status==="paid").reduce((a,x)=>a+x.price,0));
  $("#orderList").innerHTML=o.length?o.map(x=>`<div class="order"><span class="badge ${x.status==="paid"?"paid":""}">${x.status==="paid"?t("paid"):t("draft")}</span> <b>${esc(x.name)}</b><br>${t("orderCode")}: <b>${esc(x.code)}</b> · ${fmtN(x.price)} π · ${fmtD(x.date)}<br><small>${esc(x.request||"")}</small>${x.deliveryText?`<pre class="tpl">${esc(x.deliveryText)}</pre>`:""}<div class="rowbtns"><button class="btnGhost" data-inv="${esc(x.code)}">🧾 ${t("invoice")}</button><button class="btn2" data-share="${esc(x.code)}">${t("share")}</button></div></div>`).join(""):`<p class="note">${t("noOrders")}</p>`;
  $$("[data-inv]").forEach(b=>b.onclick=()=>{const x=orders().find(v=>v.code===b.dataset.inv);copyText(invoice(x))});
- $$("[data-share]").forEach(b=>b.onclick=()=>{const x=orders().find(v=>v.code===b.dataset.share);const txt=invoice(x);if(navigator.share)navigator.share({title:"Pi Service Desk",text:txt}).catch(()=>{});else copyText(txt)});
+ $$("[data-share]").forEach(b=>b.onclick=()=>{const x=orders().find(v=>v.code===b.dataset.share);const txt=invoice(x);if(navigator.share)navigator.share({title:"Nuqta Service Desk",text:txt}).catch(()=>{});else copyText(txt)});
 }
-function invoice(x){return `Pi Service Desk\n${t("invoice")}: ${x.code}\n${x.name}\n${t("total")}: ${x.price} Pi\n${t("status")}: ${x.status}\n${fmtD(x.date)}`}
+function invoice(x){return `Nuqta Service Desk\n${t("invoice")}: ${x.code}\n${x.name}\n${t("total")}: ${x.price} Pi\n${t("status")}: ${x.status}\n${fmtD(x.date)}`}
 function openOrder(id){current=SERVICES.find(s=>s.id===id);$("#ordTitle").textContent=loc(current.name);$("#ordPrice").textContent=fmtN(current.price)+" π";$("#ordDel").textContent=current.del;$("#langRow").style.display=(current.cat==="translation")?"grid":"none";$("#payNote").textContent=window.Pi?"":t("piOnly");show("order")}
 function makeOrder(status){
- const code="PSD-"+Date.now().toString(36).toUpperCase().slice(-6);
+ const code="NSD-"+Date.now().toString(36).toUpperCase().slice(-6);
  const o={code,service:current.id,name:loc(current.name),price:current.price,status,date:new Date().toISOString(),request:$("#reqText").value.trim(),contact:$("#contactVal").value.trim(),delivery:"in-app",deliveryText:"",from:$("#fromLang").value,to:$("#toLang").value};
  const all=orders();all.unshift(o);saveOrders(all);renderOrders();return o;
 }
@@ -249,7 +249,7 @@ async function payFor(item,onDone,orderObj){
  if(!piReady()){toast(t("piOnly"));if(orderObj){}return false}
  const auth=await piAuth();if(!auth)return false;
  try{
-  Pi.createPayment({amount:item.price,memo:"Pi Service Desk: "+item.name,metadata:{service:item.id,orderCode:orderObj?orderObj.code:"template"}},{
+  Pi.createPayment({amount:item.price,memo:"Nuqta Service Desk: "+item.name,metadata:{service:item.id,orderCode:orderObj?orderObj.code:"template"}},{
    onReadyForServerApproval:async paymentId=>{try{await postJSON("/api/payments/approve",{paymentId})}catch(e){toast(t("error"))}},
    onReadyForServerCompletion:async (paymentId,txid)=>{try{await postJSON("/api/payments/complete",{paymentId,txid});
      if(orderObj){const all=orders();const x=all.find(v=>v.code===orderObj.code);if(x){x.status="paid";x.paymentId=paymentId;saveOrders(all);renderOrders()}

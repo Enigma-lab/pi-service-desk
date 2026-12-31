@@ -1,4 +1,4 @@
-# Pi Service Desk
+# Nuqta Service Desk
 
 Digital micro-services store paid in Pi, built for Pi Browser and the Pi Next Hackathon.
 
