@@ -3,6 +3,7 @@
 // Pi payment itself is verified server-side as completed for 15 Pi.
 // GET returns the caller's entitlement (restore on sign-in).
 import { json, verifyPiUser } from "./_auth.js";
+import { expectedPrice, redeemCoupon } from "./_coupons.js";
 
 const PRODUCT = "editor-premium";
 const PRICE = 15;
@@ -12,7 +13,7 @@ function ownerKey(user) {
   return user.uid ? `uid:${user.uid}` : `user:${user.username.toLowerCase()}`;
 }
 
-async function verifyPayment(env, paymentId, uid) {
+async function verifyPayment(env, paymentId, uid, amount = PRICE) {
   if (!env.PI_API_KEY || !paymentId) return { paid: false };
   let res;
   try {
@@ -26,7 +27,7 @@ async function verifyPayment(env, paymentId, uid) {
   const st = p.status || {};
   const tx = p.transaction || {};
   const completed = !!(st.developer_completed && (st.transaction_verified || tx.verified));
-  const amountOk = Math.abs(Number(p.amount) - PRICE) < 1e-9;
+  const amountOk = Math.abs(Number(p.amount) - Number(amount)) < 1e-9;
   const userOk = !p.user_uid || !uid || String(p.user_uid) === String(uid);
   return {
     paid: completed && amountOk && userOk && !st.cancelled && !st.user_cancelled,
@@ -56,15 +57,25 @@ export async function onRequestPost(context) {
   if (str(body && body.product, 60) !== PRODUCT)
     return json({ error: "unknown product" }, 400);
   const paymentId = str(body.paymentId, 120);
-  const check = await verifyPayment(env, paymentId, user.uid);
+  const exp = await expectedPrice(env, user, { code: body.couponCode,
+    scope: "premium", amount: PRICE, quoteId: body.couponQuoteId });
+  if (exp.error) return json({ ok: false, premium: false, error: exp.error }, exp.status || 400);
+  const check = await verifyPayment(env, paymentId, user.uid, exp.price);
   if (!check.paid)
     return json({ ok: false, premium: false, error: "payment not verified" }, 402);
+  if (exp.coupon) {
+    const red = await redeemCoupon(env, user, { code: body.couponCode,
+      scope: "premium", amount: PRICE, paymentId, quoteId: body.couponQuoteId });
+    if (red.error) return json({ ok: false, premium: false, error: red.error }, red.status || 400);
+  }
   const record = {
     product: PRODUCT,
     premium: true,
     username: user.username,
     paymentId,
     txid: str(body.txid || check.txid, 160),
+    price: exp.price, listPrice: PRICE,
+    couponCode: exp.coupon ? exp.coupon.code : "",
     grantedAt: new Date().toISOString(),
   };
   await env.ORDERS.put(`entitlement:${ownerKey(user)}:${PRODUCT}`, JSON.stringify(record));

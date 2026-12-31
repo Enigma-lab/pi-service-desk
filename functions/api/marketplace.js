@@ -2,6 +2,7 @@
 // referrals and admin analytics. KV binding: ORDERS. Pi identity and Pi
 // payments are verified server-side; client usernames/amounts are not trusted.
 import { json, verifyPiUser, isAdmin, listAllOrders } from "./_auth.js";
+import { expectedPrice, redeemCoupon } from "./_coupons.js";
 
 const str = (v, n) => String(v == null ? "" : v).slice(0, n).trim();
 const low = (v) => str(v, 80).toLowerCase();
@@ -53,8 +54,16 @@ async function verifyPayment(env, paymentId, uid, amount) {
   return { paid: completed && amountOk && userOk && !st.cancelled && !st.user_cancelled,
            txid: tx.txid || "", amount: Number(p.amount) };
 }
+export function effectivePrice(x) {
+  const sale = Number(x && x.salePrice) || 0;
+  const active = sale > 0 && sale < Number(x.price) &&
+    x.saleEndsAt && new Date(x.saleEndsAt) > new Date();
+  return active ? Math.round(sale * 100) / 100 : Number(x.price);
+}
 function publicListing(x, reviews) {
   const { project, ...rest } = x;
+  rest.effectivePrice = effectivePrice(x);
+  rest.saleActive = rest.effectivePrice < Number(x.price);
   const rs = (reviews || []).filter(r => r.listingId === x.id);
   rest.rating = rs.length ? Math.round(rs.reduce((a, r) => a + r.rating, 0) / rs.length * 10) / 10 : 0;
   rest.reviewCount = rs.length;
@@ -264,26 +273,39 @@ export async function onRequestPost(context) {
     const paymentId = str(body.paymentId, 120);
     if (paymentId && await env.ORDERS.get(`paymentused:${paymentId}`))
       return json({ error: "payment already used" }, 409);
-    const check = await verifyPayment(env, paymentId, user.uid, listing.price);
+    const listPrice = effectivePrice(listing);
+    const exp = await expectedPrice(env, user, { code: body.couponCode,
+      scope: "marketplace", amount: listPrice, quoteId: body.couponQuoteId });
+    if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
+    const paidAmount = exp.price;
+    const check = await verifyPayment(env, paymentId, user.uid, paidAmount);
     if (!check.paid) return json({ ok: false, error: "payment not verified" }, 402);
+    if (exp.coupon) {
+      const red = await redeemCoupon(env, user, { code: body.couponCode,
+        scope: "marketplace", amount: listPrice, paymentId,
+        quoteId: body.couponQuoteId });
+      if (red.error) return json({ ok: false, error: red.error }, red.status || 400);
+    }
     const saleId = id("sale");
-    const creatorShare = Math.round(listing.price * 0.8 * 100) / 100;
-    const platformShare = Math.round((listing.price - creatorShare) * 100) / 100;
+    const creatorShare = Math.round(paidAmount * 0.8 * 100) / 100;
+    const platformShare = Math.round((paidAmount - creatorShare) * 100) / 100;
     const purchase = { id: saleId, listingId: listing.id, title: listing.title,
-      buyer: user.username, seller: listing.seller, amount: listing.price,
+      buyer: user.username, seller: listing.seller, amount: paidAmount,
+      listPrice, couponCode: exp.coupon ? exp.coupon.code : "",
       paymentId, txid: str(body.txid || check.txid, 160), createdAt: now() };
     await env.ORDERS.put(`paymentused:${paymentId}`, JSON.stringify({ type: "marketplace", saleId }));
     await env.ORDERS.put(`purchase:${u}:${listing.id}`, JSON.stringify(purchase));
     await env.ORDERS.put(`sale:${low(listing.seller)}:${saleId}`, JSON.stringify(purchase));
     await env.ORDERS.put(`ledger:${low(listing.seller)}:${saleId}`, JSON.stringify({
       id: saleId, listingId: listing.id, title: listing.title, buyer: user.username,
-      amount: listing.price, creatorShare, platformShare,
+      amount: paidAmount, listPrice, couponCode: purchase.couponCode,
+      creatorShare, platformShare,
       payoutStatus: "pending-manual", createdAt: now(),
     }));
     listing.sales = Number(listing.sales || 0) + 1; listing.updatedAt = now();
     await env.ORDERS.put(`listing:${listing.id}`, JSON.stringify(listing));
     await notify(env, listing.seller, "sale", "New marketplace sale",
-      `${listing.title} sold for ${listing.price} Pi. Your 80% share is recorded as pending manual payout.`);
+      `${listing.title} sold for ${paidAmount} Pi. Your 80% share is recorded as pending manual payout.`);
     await notify(env, user.username, "order", "Marketplace purchase complete", listing.title);
     return json({ ok: true, purchase, project: listing.project, license: listing.license });
   }
@@ -356,13 +378,23 @@ export async function onRequestPost(context) {
     const paymentId = str(body.paymentId, 120);
     if (paymentId && await env.ORDERS.get(`paymentused:${paymentId}`))
       return json({ error: "payment already used" }, 409);
-    const check = await verifyPayment(env, paymentId, user.uid, plan.price);
+    const exp = await expectedPrice(env, user, { code: body.couponCode,
+      scope: "premium", amount: plan.price, quoteId: body.couponQuoteId });
+    if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
+    const check = await verifyPayment(env, paymentId, user.uid, exp.price);
     if (!check.paid) return json({ ok: false, error: "payment not verified" }, 402);
+    if (exp.coupon) {
+      const red = await redeemCoupon(env, user, { code: body.couponCode,
+        scope: "premium", amount: plan.price, paymentId,
+        quoteId: body.couponQuoteId });
+      if (red.error) return json({ ok: false, error: red.error }, red.status || 400);
+    }
     const old = await env.ORDERS.get(`subscription:${u}`, "json");
     const base = old && new Date(old.expiresAt) > new Date() ? new Date(old.expiresAt) : new Date();
     const expiresAt = new Date(base.getTime() + plan.days * 86400000).toISOString();
-    const sub = { username: user.username, plan: body.plan, price: plan.price,
-      totalPaid: Number(old && old.totalPaid || 0) + plan.price,
+    const sub = { username: user.username, plan: body.plan, price: exp.price,
+      listPrice: plan.price, couponCode: exp.coupon ? exp.coupon.code : "",
+      totalPaid: Number(old && old.totalPaid || 0) + exp.price,
       paymentId, txid: str(body.txid || check.txid, 160),
       startedAt: old && old.startedAt || now(), expiresAt, autoRenew: false, updatedAt: now() };
     await env.ORDERS.put(`paymentused:${paymentId}`, JSON.stringify({ type: "subscription", username: u }));
@@ -390,6 +422,26 @@ export async function onRequestPost(context) {
       await env.ORDERS.put(`notification:${u}:${n.id}`, JSON.stringify(n));
     }
     return json({ ok: true });
+  }
+  if (action === "flashSale") { // admin sets/clears a time-limited sale price
+    if (!isAdmin(env, user)) return json({ error: "Admin only" }, 403);
+    const listing = await env.ORDERS.get(`listing:${str(body.listingId, 80)}`, "json");
+    if (!listing) return json({ error: "listing not found" }, 404);
+    if (body.clear) {
+      listing.salePrice = 0; listing.saleEndsAt = "";
+    } else {
+      const salePrice = Math.round(Number(body.salePrice) * 100) / 100;
+      const hours = Math.max(1, Math.min(24 * 30, Number(body.hours) || 48));
+      if (!(salePrice > 0 && salePrice < Number(listing.price)))
+        return json({ error: "sale price must be below the listing price" }, 400);
+      listing.salePrice = salePrice;
+      listing.saleEndsAt = new Date(Date.now() + hours * 3600000).toISOString();
+    }
+    listing.updatedAt = now();
+    await env.ORDERS.put(`listing:${listing.id}`, JSON.stringify(listing));
+    await notify(env, listing.seller, "sale", "Flash sale updated",
+      `${listing.title}: ${listing.salePrice ? listing.salePrice + " Pi until " + listing.saleEndsAt.slice(0, 16).replace("T", " ") : "sale cleared"}.`);
+    return json({ ok: true, listing: publicListing(listing) });
   }
   if (action === "payoutMark") { // admin records a manual payout already made outside the app
     if (!isAdmin(env, user)) return json({ error: "Admin only" }, 403);

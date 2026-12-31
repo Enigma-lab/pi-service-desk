@@ -3,6 +3,7 @@
 // verification; "paid" is set only after the Pi payment itself is verified
 // server-side as completed. GET returns only the caller's own orders.
 import { json, verifyPiUser } from "./_auth.js";
+import { expectedPrice, redeemCoupon } from "./_coupons.js";
 
 const str = (v, n) => String(v == null ? "" : v).slice(0, n);
 
@@ -43,9 +44,24 @@ export async function onRequestPost(context) {
   if (existing && existing.uid && user.uid && existing.uid !== user.uid)
     return json({ error: "order code belongs to another customer" }, 409);
 
-  const price = Number(body.price) || 0;
+  const listPrice = Number(body.price) || 0;
   const paymentId = str(body.paymentId, 120);
+  // Coupon: body.price is the pre-discount amount; the payable amount is
+  // computed server-side from the coupon definition, never trusted.
+  let price = listPrice, couponCode = "";
+  if (paymentId && body.couponCode) {
+    const exp = await expectedPrice(env, user, { code: body.couponCode,
+      scope: "services", amount: listPrice, quoteId: body.couponQuoteId });
+    if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
+    price = exp.price; couponCode = exp.coupon ? exp.coupon.code : "";
+  }
   const check = paymentId ? await verifyPayment(env, paymentId, user.uid, price) : { paid: false };
+  if (check.paid && couponCode) {
+    const red = await redeemCoupon(env, user, { code: couponCode,
+      scope: "services", amount: listPrice, paymentId,
+      quoteId: body.couponQuoteId });
+    if (red.error) return json({ ok: false, error: red.error }, red.status || 400);
+  }
   const now = new Date().toISOString();
 
   const order = {
@@ -56,6 +72,8 @@ export async function onRequestPost(context) {
     name: str(body.name, 120),
     amount: price,
     price,
+    listPrice,
+    couponCode,
     request: str(body.request, 4000),
     contact: str(body.contact, 200),
     from: str(body.from, 10),

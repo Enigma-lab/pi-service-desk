@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nuqta Service Desk</title>
 <meta name="description" content="Digital micro-services paid in Pi: translation, writing, templates and merchant mini-pages.">
+<meta name="theme-color" content="#0e7c7b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nuqta">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 :root{--bg:#fff7ea;--card:#ffffff;--ink:#24313a;--muted:#6b7a83;--teal:#0e7c7b;--teal2:#0a5f5e;--coral:#ff7a59;--amber:#ffb703;--line:#f0dfc4;--soft:#e8f6f3;--shadow:0 10px 30px rgba(90,60,10,.12);--r:22px}
@@ -104,6 +112,11 @@ input[type=color]{width:100%;height:48px;padding:4px}
 .wbnote{position:absolute}
 #vidScenes .note{margin:6px 0}
 iframe#webFrame{background:#fff}
+
+.p6banner{background:linear-gradient(135deg,var(--amber),var(--coral));color:#24313a;border-radius:20px;padding:16px 18px;margin:16px 0}
+.p6CouponBox{background:var(--card);border:2px dashed var(--teal);border-radius:var(--r);padding:16px;margin:16px 0}
+#p6UpdateBox{background:var(--soft);border:2px solid var(--teal);border-radius:16px;padding:12px 16px;margin:14px 0}
+img[loading=lazy]{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -129,6 +142,13 @@ iframe#webFrame{background:#fff}
     <pre class="tpl" id="freeTpl"></pre>
     <div class="rowbtns"><button class="btn2" id="freeCopy" type="button" data-i="copy"></button></div>
   </div>
+  <div id="p6UpdateBox" style="display:none"></div>
+  <div class="p6banner" id="p6TourBanner" style="display:none"><b>👋 <span data-i="guidedTour"></span></b>
+   <div class="rowbtns"><button class="btn" id="p6TourStart" type="button" data-i="startTour"></button>
+   <button class="btnGhost" id="p6TourDismiss" type="button" data-i="tourSkip"></button></div></div>
+  <h2 class="sec">💡 <span data-i="recommended"></span></h2><p class="note" data-i="recoNote"></p>
+  <div class="grid" id="p6Reco"></div>
+  <div class="p6InstallBox"></div>
   <h2 class="sec">🎨 <span data-i="designStudio"></span></h2><p class="note" data-i="designIntro"></p><div class="grid" id="homeDesign"></div><div class="rowbtns"><button class="btn" id="openDesign" type="button" data-i="designStudio"></button></div>
   <h2 class="sec" data-i="services"></h2>
   <div class="grid" id="homeGrid"></div>
@@ -159,6 +179,8 @@ iframe#webFrame{background:#fff}
   <div class="cats"><button class="cat" id="dFavOnly" type="button">♥ <span data-i="favorites"></span></button>
   <span class="cat" id="dCount"></span></div>
   <div class="bundlebar" id="bundleBar"></div>
+  <h2 class="sec" id="p6PacksTitle">📦 <span data-i="curatedPacks"></span></h2>
+  <p class="note" data-i="packsNote"></p><div class="grid" id="p6Packs"></div>
   <div class="grid" id="designGrid"></div><div class="rowbtns"><button class="btn2" id="dMore" type="button" data-i="loadMore"></button></div>
 </section>
 <section class="screen" id="scr-templates">
@@ -441,6 +463,21 @@ iframe#webFrame{background:#fff}
   <p class="note" id="mktSignNote" data-i="signInMarket"></p>
   <div class="rowbtns"><input type="search" id="mktSearch" style="flex:2;min-width:160px">
   <select id="mktCat" style="flex:1"></select><select id="mktSort" style="flex:1"></select></div>
+  <div id="p6Campaigns"></div>
+  <div class="p6CouponBox"></div>
+  <div class="rowbtns">
+   <select id="p6MktMaxPrice" style="flex:1" aria-label="Max price">
+    <option value="0">≤ π · ✓</option><option value="5">≤ 5 π</option>
+    <option value="10">≤ 10 π</option><option value="25">≤ 25 π</option>
+    <option value="50">≤ 50 π</option></select>
+   <select id="p6MktMinRating" style="flex:1" aria-label="Min rating">
+    <option value="0">⭐ ✓</option><option value="3">⭐ 3+</option>
+    <option value="4">⭐ 4+</option><option value="4.5">⭐ 4.5+</option></select>
+   <select id="p6MktFP" style="flex:1" aria-label="Free or premium">
+    <option value="">🆓/⭐ ✓</option><option value="free">🆓</option>
+    <option value="premium">⭐</option></select>
+  </div>
+  <div id="p6MktReco"></div>
   <div id="mktGrid" class="grid"></div>
   <div class="rowbtns"><button class="btn2" id="mktMore" type="button">+24</button></div>
   <div id="mktDetail"></div>
@@ -474,6 +511,7 @@ iframe#webFrame{background:#fff}
   <div class="rowbtns"><input type="text" id="mktRefInput" style="flex:2">
   <button class="btn2" id="mktRefApply" type="button" data-i="applyCode"></button></div>
   <div id="mktAdminBox"></div>
+  <div id="p6AdminCoupons"></div>
 </section>
 <section class="screen" id="scr-order">
   <h2 class="sec" id="ordTitle"></h2>
@@ -502,6 +540,7 @@ iframe#webFrame{background:#fff}
   <label data-i="contact"></label>
   <input type="text" id="contactVal" autocomplete="off" style="width:100%">
   <p class="note" id="payNote"></p>
+  <div class="p6CouponBox"></div>
   <div class="rowbtns">
     <button class="btnGhost" id="backBtn" type="button" data-i="back"></button>
     <button class="btn2" id="draftBtn" type="button" data-i="saveDraft"></button>
@@ -532,6 +571,17 @@ iframe#webFrame{background:#fff}
   <input type="text" id="voteText">
   <div class="rowbtns"><button class="btn2" id="voteBtn" type="button" data-i="voteBtn"></button></div>
   <p class="note" id="voteList"></p>
+  <h2 class="sec" id="p6HelpTitle">🎓 <span data-i="learn"></span> · <span data-i="lessons"></span></h2>
+  <div class="rowbtns"><button class="btn2" id="p6TourBtn" type="button" data-i="startTour"></button></div>
+  <div id="p6Lessons"></div>
+  <h2 class="sec">❓ <span data-i="helpCenter"></span></h2>
+  <input class="search" id="p6FaqSearch" type="search">
+  <div id="p6Faq"></div>
+  <div class="p6CouponBox"></div>
+  <div class="p6InstallBox"></div>
+  <h2 class="sec">⚡ <span data-i="performance"></span></h2>
+  <p class="note" id="p6Perf"></p>
+  <p class="note" data-i="phase6Note"></p>
   <h2 class="sec">🌐 <span data-i="language"></span> · <span data-i="theme"></span></h2>
   <p class="note" id="langNote"></p>
 </section>
@@ -561,6 +611,8 @@ Object.assign(DICT.en,{"assetLib": "Asset library", "assetNote": "Sign in with P
 Object.assign(DICT.ar,{"assetLib": "مكتبة الأصول", "assetNote": "سجّل دخولك بـ Pi لحفظ صورك وشعاراتك وخطوطك (حتى نحو 700KB لكل ملف، 50 أصلًا). أدرج الصور في التصاميم؛ الخطوط المرفوعة تُحمَّل في متصفحك ويمكن تطبيقها على النص. ارفع فقط مواد يحق لك استخدامها.", "uploadAsset": "رفع أصل", "insert": "إدراج", "applyFont": "استخدام الخط", "versionHistory": "سجل الإصدارات", "versionNote": "الإصدارات المسماة تُحفظ محليًا، وعند تسجيل الدخول على الخادم أيضًا. لقطات الحفظ التلقائي تبقى على هذا الجهاز.", "versionName": "اسم الإصدار", "saveVersion": "حفظ إصدار", "restore": "استعادة", "bulkCreate": "إنشاء جماعي", "bulkNote": "الصق CSV/TSV مع صف عناوين. ضع عناصر مثل {{name}} {{price}} {{date}} في نصوص الصفحة الحالية؛ تُنشأ صفحة جديدة لكل صف (حتى 100).", "bulkData": "بيانات CSV / TSV", "bulkGenerate": "إنشاء الصفحات", "bulkExportZip": "تصدير الصفحات ZIP", "printStudio": "استوديو الطباعة", "printNote": "معاينة مع خطوط القص (أحمر) والهامش الآمن (أخضر). الألوان RGB؛ ألوان الطباعة CMYK قد تختلف، فاطلب نسخة تجريبية للدقة. Nuqta تجهز ملفات وخدمات تصميم جاهزة للطباعة — الطباعة الفعلية والشحن غير مشمولين.", "printProduct": "منتج الطباعة", "printGuides": "خطوط القص / الأمان", "printExport": "تصدير PNG للطباعة", "printOrder": "طلب تصميم للطباعة", "qualityCheck": "فاحص الوصول والجودة", "qualityNote": "يفحص تباين النص مع الخلفية، والنص الصغير جدًا، والعناصر خارج الهوامش الآمنة، والعناصر النائبة المتبقية وأخطاء إملائية شائعة (أساسيات عربي/إنجليزي).", "runCheck": "تشغيل الفحص", "translateDesign": "ترجمة التصميم", "translateTo": "الترجمة إلى", "translateNote": "ترجمة قاموسية لعبارات تسويقية شائعة إلى 20 لغة مع الحفاظ على التخطيط. مفردات محدودة — الكلمات غير المترجمة تبقى كما هي؛ راجع قبل النشر.", "teamFolders": "مجلدات الفريق", "teamNote": "أنشئ مجلدًا وادعُ أسماء Pi كمشاهد أو معلّق أو محرر، وشارك المشاريع دون تزامن لحظي. الأدوار تُفرض على الخادم. هذا ليس تحريرًا مشتركًا لحظيًا.", "teamName": "اسم المجلد", "createTeam": "إنشاء مجلد", "inviteUser": "اسم مستخدم Pi", "invite": "دعوة", "viewer": "مشاهد", "commenter": "معلّق", "editorRole": "محرر", "owner": "المالك", "saveToTeam": "حفظ التصميم هنا", "teamCommentPh": "اكتب تعليقًا…", "caption": "التعليق", "hashtags": "الوسوم", "exportCsv": "تصدير CSV", "exportIcs": "تصدير تقويم (.ics)", "reminders": "تذكيرات قادمة", "calendar": "التقويم", "noIssues": "لا مشاكل. عمل جميل!", "contrastIssue": "تباين منخفض", "tinyText": "نص صغير جدًا", "outsideSafe": "خارج الهامش الآمن", "placeholderLeft": "عنصر نائب متبقٍ", "spellingHint": "إملاء محتمل", "fixHint": "الإصلاح:", "attachDesign": "التصميم مرفق", "members": "الأعضاء", "sharedProjects": "المشاريع المشتركة", "loadDesign": "فتح", "signInFirst": "سجّل دخولك بـ Pi أولًا"});
 Object.assign(DICT.en,{"market": "Market", "marketplace": "Creator marketplace", "marketNote": "Original template packs and design services from Pi creators. Every listing is moderated before it appears. Creators receive 80% of each sale, recorded in their ledger as pending manual payout; Nuqta keeps 20%. No payout is automatic.", "publishListing": "Publish current design", "listingTitle": "Listing title", "listingDesc": "Description", "listingPrice": "Price in Pi", "licenseTerms": "License terms", "kind": "Type", "templatePack": "Template pack", "designService": "Design service", "pendingModeration": "Pending moderation", "approved": "Approved", "rejected": "Rejected", "buyNow": "Buy with Pi", "owned": "Owned", "downloadCopy": "Open my copy", "seller": "Seller", "follow": "Follow", "following": "Following", "wishlist": "Wishlist", "reviews": "Reviews", "verifiedReview": "Verified purchase review", "writeReview": "Write a review", "rating": "Rating", "report": "Report", "reportReason": "Why are you reporting this listing?", "sales": "Sales", "earnings": "Earnings", "pendingPayout": "Pending manual payout", "creatorShare": "Your 80% share", "platformShare": "Platform 20%", "myListings": "My listings", "myPurchases": "My purchases", "sellerProfile": "Seller profile", "bio": "Bio", "specialty": "Specialty", "saveProfile": "Save profile", "premiumPlans": "Premium plans", "planMonthly": "Monthly · 10 π · 30 days", "planQuarterly": "Quarterly · 25 π · 90 days", "planYearly": "Yearly · 80 π · 365 days", "noAutoRenew": "One-time Pi payment. No auto-renew; buy again to extend.", "premiumUntil": "Premium until", "notifications": "Notifications", "markRead": "Mark all read", "noNotifications": "No notifications yet.", "referral": "Referral", "referralNote": "Share your code. When a referred friend buys Premium, you get 50 thank-you points and they get 20. Points have no cash or Pi value and cannot be withdrawn.", "yourCode": "Your code", "enterCode": "Enter a referral code", "applyCode": "Apply code", "referralPoints": "Referral points", "moderationQueue": "Moderation queue", "approve": "Approve", "reject": "Reject", "analytics": "Admin analytics", "sortNew": "Newest", "sortPriceLow": "Price: low to high", "sortPriceHigh": "Price: high to low", "sortRating": "Top rated", "sortSales": "Best selling", "allCategories": "All categories", "searchMarket": "Search marketplace", "noListings": "No approved listings yet. Be the first creator.", "signInMarket": "Sign in with Pi to publish, buy, review and see notifications.", "payoutManualNote": "Payouts are manual and pending until Nuqta pays the creator outside automatic app payments. The ledger records what is owed.", "license": "License", "viewSeller": "View seller", "close": "Close", "phase5Note": "Phase 5: creator marketplace with moderation, verified reviews, premium plans, notifications, referrals and admin analytics."});
 Object.assign(DICT.ar,{"market": "السوق", "marketplace": "سوق المبدعين", "marketNote": "حزم قوالب وخدمات تصميم أصلية من مبدعي Pi. كل إعلان يمر بالمراجعة قبل ظهوره. يحصل المبدع على 80% من كل بيع تُسجل في دفتره كدفعة يدوية معلقة، وتحتفظ Nuqta بـ20%. لا توجد دفعات تلقائية.", "publishListing": "انشر التصميم الحالي", "listingTitle": "عنوان الإعلان", "listingDesc": "الوصف", "listingPrice": "السعر بـ Pi", "licenseTerms": "شروط الترخيص", "kind": "النوع", "templatePack": "حزمة قوالب", "designService": "خدمة تصميم", "pendingModeration": "بانتظار المراجعة", "approved": "معتمد", "rejected": "مرفوض", "buyNow": "اشترِ بـ Pi", "owned": "مملوك", "downloadCopy": "افتح نسختي", "seller": "البائع", "follow": "تابع", "following": "تتابعه", "wishlist": "المفضلة", "reviews": "التقييمات", "verifiedReview": "تقييم شراء موثق", "writeReview": "اكتب تقييمًا", "rating": "التقييم", "report": "إبلاغ", "reportReason": "لماذا تبلغ عن هذا الإعلان؟", "sales": "المبيعات", "earnings": "الأرباح", "pendingPayout": "دفعة يدوية معلقة", "creatorShare": "حصتك 80%", "platformShare": "حصة المنصة 20%", "myListings": "إعلاناتي", "myPurchases": "مشترياتي", "sellerProfile": "ملف البائع", "bio": "نبذة", "specialty": "التخصص", "saveProfile": "احفظ الملف", "premiumPlans": "خطط Premium", "planMonthly": "شهري · 10 π · 30 يومًا", "planQuarterly": "ربع سنوي · 25 π · 90 يومًا", "planYearly": "سنوي · 80 π · 365 يومًا", "noAutoRenew": "دفعة Pi واحدة. لا تجديد تلقائي؛ اشترِ مجددًا للتمديد.", "premiumUntil": "Premium حتى", "notifications": "الإشعارات", "markRead": "علّم الكل كمقروء", "noNotifications": "لا إشعارات بعد.", "referral": "الإحالة", "referralNote": "شارك رمزك. عندما يشتري صديق أحلته Premium تحصل على 50 نقطة شكر ويحصل هو على 20. النقاط بلا قيمة نقدية أو Pi ولا يمكن سحبها.", "yourCode": "رمزك", "enterCode": "أدخل رمز إحالة", "applyCode": "طبّق الرمز", "referralPoints": "نقاط الإحالة", "moderationQueue": "قائمة المراجعة", "approve": "اعتمد", "reject": "ارفض", "analytics": "تحليلات الإدارة", "sortNew": "الأحدث", "sortPriceLow": "السعر: من الأقل", "sortPriceHigh": "السعر: من الأعلى", "sortRating": "الأعلى تقييمًا", "sortSales": "الأكثر مبيعًا", "allCategories": "كل الفئات", "searchMarket": "ابحث في السوق", "noListings": "لا إعلانات معتمدة بعد. كن أول مبدع.", "signInMarket": "سجّل دخولك بـ Pi للنشر والشراء والتقييم ورؤية الإشعارات.", "payoutManualNote": "الدفعات يدوية ومعلقة حتى تدفع Nuqta للمبدع خارج الدفعات التلقائية داخل التطبيق. الدفتر يسجل المستحق.", "license": "الترخيص", "viewSeller": "عرض البائع", "close": "إغلاق", "phase5Note": "المرحلة 5: سوق مبدعين مع مراجعة وتقييمات موثقة وخطط Premium وإشعارات وإحالات وتحليلات إدارة."});
+Object.assign(DICT.en,{"installApp": "Install app", "installNote": "Install Nuqta for offline shell, lessons and drafts. Pi sign-in and payments still need Pi Browser and a connection.", "installIos": "On iPhone: Share → Add to Home Screen.", "updateReady": "A new version is ready.", "reloadNow": "Reload now", "learn": "Learn", "guidedTour": "Guided tour", "tourNext": "Next", "tourBack": "Back", "tourSkip": "Skip tour", "tourDone": "Finish", "startTour": "Start guided tour", "lessons": "Lessons", "markDone": "Mark done", "progress": "Progress", "lessonOpen": "Open", "helpCenter": "Help center", "faqSearch": "Search help (English or Arabic)", "curatedPacks": "Curated packs", "packsNote": "24 coordinated packs by niche. Each pack applies six editable pages at once: cover, offer, prices, story, reviews and contact. Premium packs are included with Premium.", "packPages": "pages", "applyPack": "Apply all pages", "previewPack": "Preview pages", "premiumPack": "Premium pack", "freePack": "Free pack", "recommended": "Recommended for you", "recoNote": "Based on your favorites and recent templates on this device, plus real marketplace ratings and sales. No fake popularity.", "whyReco": "Why", "recoFavCat": "You favorite this category", "recoNiche": "Matches your niche", "recoRecent": "Similar to a recent template", "recoDemand": "High-demand category", "recoTopRated": "Top rated by verified buyers", "recoBestSelling": "Best selling", "coupons": "Coupons", "couponNote": "One use per account. The discount is verified on the server and applied to the Pi payment at checkout.", "couponCode": "Coupon code", "applyCoupon": "Apply coupon", "couponApplied": "Coupon applied", "couponRemove": "Remove", "campaigns": "Campaigns", "flashSale": "Flash sale", "saleEndsIn": "ends in", "createCoupon": "Create coupon (admin)", "couponType": "Type", "percent": "Percent %", "fixedPi": "Fixed Pi", "couponValue": "Value", "couponScope": "Applies to", "scopeAll": "Everything", "scopePremium": "Premium", "scopeMarketplace": "Marketplace", "scopeServices": "Services", "maxUses": "Max uses (0 = unlimited)", "validDays": "Valid days", "publicCampaign": "Public campaign", "deactivate": "Deactivate", "activeCoupons": "Coupons", "setFlashSale": "Flash sale (admin)", "salePrice": "Sale price Pi", "saleHours": "Sale hours", "clearSale": "Clear sale", "recentSearches": "Recent searches", "clearSearch": "Clear", "minRating": "Min rating", "performance": "Performance", "perfNote": "Batched grids, lazy sections and in-browser image compression keep Nuqta light on mobile. App size", "phase6Note": "Phase 6: installable offline app, guided tour and lessons, curated packs, recommendations, coupons and flash sales, smarter search, and more templates and elements."});
+Object.assign(DICT.ar,{"installApp": "تثبيت التطبيق", "installNote": "ثبّت Nuqta لواجهة ودروس ومسودات دون إنترنت. دخول Pi والدفع ما زالا يحتاجان متصفح Pi واتصالًا.", "installIos": "على آيفون: مشاركة ← إضافة إلى الشاشة الرئيسية.", "updateReady": "إصدار جديد جاهز.", "reloadNow": "أعد التحميل الآن", "learn": "تعلّم", "guidedTour": "جولة إرشادية", "tourNext": "التالي", "tourBack": "السابق", "tourSkip": "تخطي الجولة", "tourDone": "إنهاء", "startTour": "ابدأ الجولة الإرشادية", "lessons": "الدروس", "markDone": "علّم كمكتمل", "progress": "التقدم", "lessonOpen": "افتح", "helpCenter": "مركز المساعدة", "faqSearch": "ابحث في المساعدة (عربي أو إنجليزي)", "curatedPacks": "الحزم المنسقة", "packsNote": "24 حزمة متناسقة حسب المجال. كل حزمة تطبق ست صفحات قابلة للتعديل مرة واحدة: غلاف وعرض وأسعار وقصة وآراء وتواصل. الحزم المميزة مشمولة مع Premium.", "packPages": "صفحات", "applyPack": "طبّق كل الصفحات", "previewPack": "معاينة الصفحات", "premiumPack": "حزمة مميزة", "freePack": "حزمة مجانية", "recommended": "موصى به لك", "recoNote": "بناءً على مفضلتك وقوالبك الأخيرة على هذا الجهاز، إضافة إلى تقييمات ومبيعات السوق الحقيقية. دون شعبية مزيفة.", "whyReco": "لماذا", "recoFavCat": "تفضّل هذه الفئة", "recoNiche": "يطابق مجالك", "recoRecent": "مشابه لقالب حديث", "recoDemand": "فئة عالية الطلب", "recoTopRated": "الأعلى تقييمًا من مشترين موثقين", "recoBestSelling": "الأكثر مبيعًا", "coupons": "الكوبونات", "couponNote": "استخدام واحد لكل حساب. يُتحقق من الخصم على الخادم ويُطبق على دفعة Pi عند الدفع.", "couponCode": "رمز الكوبون", "applyCoupon": "طبّق الكوبون", "couponApplied": "طُبّق الكوبون", "couponRemove": "إزالة", "campaigns": "الحملات", "flashSale": "تخفيض سريع", "saleEndsIn": "ينتهي بعد", "createCoupon": "إنشاء كوبون (إدارة)", "couponType": "النوع", "percent": "نسبة ٪", "fixedPi": "مبلغ Pi ثابت", "couponValue": "القيمة", "couponScope": "ينطبق على", "scopeAll": "كل شيء", "scopePremium": "Premium", "scopeMarketplace": "السوق", "scopeServices": "الخدمات", "maxUses": "أقصى استخدام (0 = بلا حد)", "validDays": "أيام الصلاحية", "publicCampaign": "حملة عامة", "deactivate": "تعطيل", "activeCoupons": "الكوبونات", "setFlashSale": "تخفيض سريع (إدارة)", "salePrice": "سعر التخفيض Pi", "saleHours": "ساعات التخفيض", "clearSale": "إلغاء التخفيض", "recentSearches": "عمليات بحث حديثة", "clearSearch": "مسح", "minRating": "أدنى تقييم", "performance": "الأداء", "perfNote": "شبكات مجزأة وأقسام كسولة وضغط صور داخل المتصفح تبقي Nuqta خفيفًا على الجوال. حجم التطبيق", "phase6Note": "المرحلة 6: تطبيق قابل للتثبيت دون إنترنت، جولة إرشادية ودروس، حزم منسقة، توصيات، كوبونات وتخفيضات سريعة، بحث أذكى، وقوالب وعناصر أكثر."});
 Object.keys(DICT).forEach(l=>{Object.keys(DICT.en).forEach(k=>{if(!(k in DICT[l]))DICT[l][k]=DICT.en[k]})});
 const SERVICES=[
 {id:"translation",emo:"🌍",cat:"translation",price:10,del:"24h",name:{en:"Short Translation",ar:"ترجمة قصيرة",fr:"Traduction courte",es:"Traducción corta"},desc:{en:"Up to 300 words, human-checked, natural tone.",ar:"حتى 300 كلمة، مراجعة بشرية وأسلوب طبيعي.",fr:"Jusqu'à 300 mots, relu par un humain, ton naturel.",es:"Hasta 300 palabras, revisión humana, tono natural."}},
@@ -1243,7 +1295,7 @@ function edUnlockPremium(){
  payFor({id:"editor-premium",price:15,name:"Nuqta Design Studio Premium"},async(paymentId,txid)=>{
   localStorage.setItem("psd-editor-premium","1");
   try{const d=await apiAuth("/api/entitlements",{method:"POST",
-   body:JSON.stringify({product:"editor-premium",paymentId:paymentId||"",txid:txid||""})});
+   body:JSON.stringify({product:"editor-premium",paymentId:paymentId||"",txid:txid||"",couponCode:(window.__p6Coupon||{}).code||"",couponQuoteId:(window.__p6Coupon||{}).quoteId||""})});
    if(d&&d.premium)edPremiumServer=true}catch(e){}
   renderEditorTemplates();toast(t("success"))});
 }
@@ -2961,12 +3013,13 @@ function renderPhase5(){
  }
  const list=mktFiltered(),wish=(mktMe&&mktMe.wishlist)||[],follows=(mktMe&&mktMe.follows)||[];
  grid.innerHTML=list.length?list.slice(0,mktLimit).map(x=>`<article class="tplcard">
-  ${x.preview?`<img src="${esc(x.preview)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:10px">`
+  ${x.preview?`<img loading="lazy" decoding="async" src="${esc(x.preview)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:10px">`
    :`<div style="height:150px;border-radius:10px;background:linear-gradient(135deg,#0e7c7b,#ffb703);display:flex;align-items:center;justify-content:center;font-size:54px">🎨</div>`}
   <b>${esc(x.title)}</b><br><small>${esc(x.category)} · #${esc(x.niche||"")} · ${x.kind==="service"?t("designService"):t("templatePack")}</small>
   <p>${esc(x.description)}</p>
   <div class="meta"><span>⭐ ${fmtN(x.rating||0)} (${fmtN(x.reviewCount||0)})</span><span>🛒 ${fmtN(x.sales||0)} ${t("sales")}</span></div>
-  <div class="price">${fmtN(x.price)} π</div>
+  ${x.saleActive?`<p><b>⚡ ${t("flashSale")}</b> · ${t("saleEndsIn")} <span data-countdown="${esc(x.saleEndsAt)}"></span></p>`:""}
+  <div class="price">${fmtN(x.effectivePrice??x.price)} π${x.saleActive?` <s>${fmtN(x.price)} π</s>`:""}</div>
   <small>${t("seller")}: @${esc(x.seller)}</small>
   <div class="rowbtns">
    <button class="btn" type="button" data-mkt-buy="${esc(x.id)}">${mktOwned(x.id)?t("owned"):t("buyNow")}</button>
@@ -3051,8 +3104,8 @@ async function mktBuy(id){
  const x=mktListings.find(v=>v.id===id);if(!x)return;
  if(mktOwned(id)){mktOpenCopy(id);return}
  if(!await p5NeedAuth())return;
- payFor({id:"marketplace-"+id,price:x.price,name:"Nuqta marketplace: "+x.title},async(paymentId,txid)=>{
-  try{const d=await mktPost({action:"buy",listingId:id,paymentId:paymentId||"",txid:txid||""});
+ payFor({id:"marketplace-"+id,price:(x.effectivePrice??x.price),name:"Nuqta marketplace: "+x.title},async(paymentId,txid)=>{
+  try{const d=await mktPost({action:"buy",listingId:id,paymentId:paymentId||"",txid:txid||"",couponCode:(window.__p6Coupon||{}).code||"",couponQuoteId:(window.__p6Coupon||{}).quoteId||""});
    toast(t("success"));await loadMarketplace();await loadMktMe();
    if(d.project&&d.project.pages){edSnapshot();edProject=JSON.parse(JSON.stringify(d.project));
     edProject.id="proj-"+Date.now().toString(36);edProject.page=0;edSel=null;edChanged();show("editor")}}
@@ -3094,7 +3147,7 @@ function initPhase5(){
   if(!await p5NeedAuth())return;
   const plans={monthly:10,quarterly:25,yearly:80},plan=b.dataset.plan;
   payFor({id:"premium-"+plan,price:plans[plan],name:"Nuqta Premium "+plan},async(paymentId,txid)=>{
-   try{await mktPost({action:"subscribe",plan,paymentId:paymentId||"",txid:txid||""});
+   try{await mktPost({action:"subscribe",plan,paymentId:paymentId||"",txid:txid||"",couponCode:(window.__p6Coupon||{}).code||"",couponQuoteId:(window.__p6Coupon||{}).quoteId||""});
     edPremiumServer=true;localStorage.setItem("psd-editor-premium","1");
     toast(t("success"));loadMktMe();renderEditorTemplates()}catch(e){toast(t("error"))}});});
  $("#mktPublish").onclick=async()=>{
@@ -3121,6 +3174,796 @@ function initPhase5(){
  loadMarketplace();
  if(accessToken)loadMktMe();
 }
+
+/* ===== Nuqta Design Studio phase 6 (original): PWA, learning, curated
+   packs, recommendations, coupons/campaigns, smarter search, performance.
+   Library growth: +127 templates (7th layout), +80 elements. ===== */
+(function(){
+ const extraIcons=[["bell","M50 8a30 30 0 0130 30c0 24 8 34 14 40H6c6-6 14-16 14-40A30 30 0 0150 8zM38 86a12 12 0 0024 0z"],
+ ["tag","M10 10h40l40 40-40 40-40-40zM28 28a8 8 0 108 8 8 8 0 00-8-8z"],
+ ["percent","M30 14a16 16 0 1016 16A16 16 0 0030 14zM74 54a16 16 0 1016 16A16 16 0 0074 54zM78 8L22 92h12L90 8z"],
+ ["grad","M50 18L98 38 50 58 2 38zM24 50v24c0 10 52 10 52 0V50l-26 12zM92 44v30h8V40z"],
+ ["scissors","M28 22a14 14 0 1014 14A14 14 0 0028 22zM28 64a14 14 0 1014 14A14 14 0 0028 64zM38 32L92 78M38 74L92 28"],
+ ["dumbbell2","M4 40h14v20H4zM18 30h14v40H18zM68 30h14v40H68zM82 40h14v20H82zM32 45h36v10H32z"],
+ ["tooth","M28 8c-14 0-22 10-20 26 2 20 6 58 16 58 8 0 6-30 14-30s6 30 14 30c10 0 14-38 16-58C70 18 62 8 48 8c-8 0-12 4-20 0z"],
+ ["car","M14 62l10-28a10 10 0 0110-6h32a10 10 0 0110 6l10 28v22H74V74H26v10H14zM28 62a8 8 0 108 8 8 8 0 00-8-8zM72 62a8 8 0 108 8 8 8 0 00-8-8z"],
+ ["house2","M50 6L4 46h14v46h26V64h12v28h26V46h14zM50 24l30 26v34H62V62H38v22H20V50z"],
+ ["sparkle","M50 2l10 36 36 12-36 12-10 36-10-36L4 50l36-12zM84 74l4 14 14 4-14 4-4 14-4-14-14-4 14-4z"]];
+ extraIcons.forEach((b,i)=>{["fill","outline","badge","duo"].forEach((st,j)=>
+  ED_ICONS.push({name:b[0],path:b[1],style:st,id:"icon-p6-"+i+"-"+j}))});
+ ED_STICKERS2.push("🏷️","🎟️","🔖","💸","🪙","🎓","✂️","🏋️","🦷","🚗","🏡","✨","📈","🧠","🛎️","🎯","🌟","🍀","🕊️","🧭");
+ for(let i=0;i<20;i++){const p=PALS[(i*5+3)%PALS.length];
+  ED_BG.push({type:i%2?"pattern":"gradient",c1:p[2],c2:p[0],name:(i%2?"Pattern ":"Gradient ")+"P6-"+(i+1)})}
+})();
+const _p6Templates=edTemplates;
+edTemplates=function(){
+ const out=_p6Templates();
+ DESIGN.forEach((x,i)=>{out.push({id:x.id+"-t6",cat:x.cat,niche:x.niches[(i+2)%x.niches.length],
+  niches:x.niches,style:x.styles[(i+2)%x.styles.length],format:x.formats[(i+2)%x.formats.length],
+  pal:(x.pal+21)%PALS.length,layout:6,premium:i%3===2,
+  name:loc(x.name)+" · 7",icon:x.icon,base:x})});
+ return out;
+};
+const _p6Layout=edLayoutElements;
+edLayoutElements=function(tpl,headline,sub,cta){
+ if(tpl.layout!==6)return _p6Layout(tpl,headline,sub,cta);
+ const [a,b,c]=PALS[tpl.pal%PALS.length],W=edProject.w,H=edProject.h,rtl=RTL.has(lang);
+ edPage().bg={type:"gradient",c1:c,c2:"#ffffff"};
+ const align=rtl?"right":"left",x0=rtl?W*.11:W*.07;
+ return [edEl("shape",{shape:"circle",x:W*.72,y:H*.06,w:W*.20,h:W*.20,fill:b,opacity:.9}),
+  edEl("sticker",{text:tpl.icon,x:W*.76,y:H*.09,w:W*.12,h:W*.12,size:W*.10}),
+  edEl("shape",{shape:"rect",x:x0,y:H*.12,w:W*.16,h:14,fill:a}),
+  edEl("text",{text:headline,x:x0,y:H*.20,w:W*.82,h:H*.26,size:Math.max(42,W*.072),bold:true,color:"#24313a",align}),
+  edEl("shape",{shape:"divider",variant:"div-zigzag",x:x0,y:H*.50,w:W*.55,h:34,fill:a}),
+  edEl("text",{text:sub,x:x0,y:H*.58,w:W*.78,h:H*.14,size:Math.max(24,W*.03),color:"#40525c",align}),
+  edEl("shape",{shape:"badge-ribbon",x:x0,y:H*.80,w:W*.40,h:80,fill:a}),
+  edEl("text",{text:cta,x:x0+18,y:H*.80+18,w:W*.35,h:44,size:30,bold:true,color:"#ffffff"})];
+};
+/* ---- smarter search: synonyms (en/ar), Arabic normalization, typo tolerance ---- */
+const P6_SYN=[["logo","شعار","هوية"],["resume","cv","سيرة ذاتية","سيره"],["menu","قائمة طعام","منيو"],
+ ["flyer","فلاير","منشور"],["poster","ملصق","بوستر"],["invitation","دعوة","دعوه"],
+ ["wedding","زواج","زفاف","عرس"],["sale","تخفيض","عرض","خصم"],["instagram","انستغرام","انستقرام"],
+ ["youtube","يوتيوب"],["business card","بطاقة عمل","بطاقة أعمال"],["price list","قائمة أسعار","اسعار"],
+ ["presentation","عرض تقديمي","شرائح"],["planner","مخطط","تقويم"],["certificate","شهادة"],
+ ["restaurant","مطعم","كافيه","مقهى"],["salon","صالون","تجميل"],["fitness","لياقة","رياضة","جيم"],
+ ["kids","أطفال","اطفال"],["ramadan","رمضان"],["eid","عيد"],["photo","صورة","صور"],
+ ["video","فيديو"],["translation","ترجمة"],["writing","كتابة"],["shop","متجر","محل"],
+ ["real estate","عقارات","عقار"],["education","تعليم","مدرسة"],["clinic","عيادة","طبي"],
+ ["fashion","أزياء","موضة"],["travel","سفر","سياحة"],["gaming","ألعاب","قيمنق"],
+ ["podcast","بودكاست"],["charity","خيري","تبرع"],["graduation","تخرج"],["birthday","عيد ميلاد"],
+ ["template","قالب","قوالب"],["design","تصميم"],["brand","هوية","علامة"],["offer","عرض","خصم"]];
+function p6Norm(s){return String(s||"").toLowerCase()
+ .replace(/[\u064B-\u0652\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
+ .replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim()}
+function p6Expand(q){
+ const n=p6Norm(q);if(!n)return[];
+ const terms=new Set([n]);
+ for(const g of P6_SYN){const gn=g.map(p6Norm);
+  if(gn.some(x=>n.includes(x)||x.includes(n)))gn.forEach(x=>terms.add(x))}
+ n.split(" ").forEach(w=>{if(w.length>2)terms.add(w)});
+ return [...terms];
+}
+function p6Lev(a,b){
+ if(Math.abs(a.length-b.length)>2)return 9;
+ const d=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;
+  for(let j=1;j<=b.length;j++){const tmp=d[j];
+   d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=tmp}}
+ return d[b.length];
+}
+function p6Score(q,text){
+ const terms=p6Expand(q);if(!terms.length)return 1;
+ const hay=p6Norm(text);if(!hay)return 0;
+ const words=hay.split(/[^a-z0-9\u0600-\u06FF]+/).filter(Boolean);
+ let score=0;
+ for(const term of terms){
+  if(hay.includes(term)){score+=term.length>3?3:2;continue}
+  for(const w of term.split(" ")){
+   if(w.length<4)continue;
+   const tol=w.length>=8?2:1;
+   if(words.some(x=>Math.abs(x.length-w.length)<=tol&&p6Lev(w,x)<=tol)){score+=1;break}
+  }
+ }
+ return score;
+}
+function p6Match(q,text){return !p6Norm(q)||p6Score(q,text)>0}
+function p6Recent(ctx){
+ try{return JSON.parse(localStorage.getItem("psd-search-"+ctx)||"[]")}catch(e){return[]}
+}
+function p6SaveRecent(ctx,q){
+ q=String(q||"").trim();if(q.length<2)return;
+ let r=p6Recent(ctx).filter(x=>p6Norm(x)!==p6Norm(q));r.unshift(q);
+ localStorage.setItem("psd-search-"+ctx,JSON.stringify(r.slice(0,8)));
+}
+function p6RecentChips(inputId,ctx){
+ const input=$(inputId);if(!input)return;
+ let box=document.getElementById("p6recent-"+ctx);
+ if(!box){box=document.createElement("div");box.id="p6recent-"+ctx;box.className="cats";
+  input.insertAdjacentElement("afterend",box)}
+ const r=p6Recent(ctx);
+ box.innerHTML=r.length?`<span class="cat">${t("recentSearches")}</span>`+
+  r.map(x=>`<button type="button" class="cat" data-p6recent="${esc(x)}">${esc(x)}</button>`).join("")+
+  `<button type="button" class="cat" data-p6clearrecent="1">✕ ${t("clearSearch")}</button>`:"";
+ box.querySelectorAll("[data-p6recent]").forEach(b=>b.onclick=()=>{
+  input.value=b.dataset.p6recent;input.dispatchEvent(new Event("input",{bubbles:true}))});
+ const cl=box.querySelector("[data-p6clearrecent]");
+ if(cl)cl.onclick=()=>{localStorage.removeItem("psd-search-"+ctx);p6RecentChips(inputId,ctx)};
+ if(!input.dataset.p6bound){input.dataset.p6bound="1";
+  input.addEventListener("change",()=>{p6SaveRecent(ctx,input.value);p6RecentChips(inputId,ctx)});
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){
+   p6SaveRecent(ctx,input.value);p6RecentChips(inputId,ctx)}})}
+}
+/* search overrides using synonyms/typos + extra marketplace filters */
+const _p6RenderServices=renderServices;
+renderServices=function(){
+ const q=($("#search").value||"");
+ const list=SERVICES.filter(s=>(cat==="all"||s.cat===cat)&&
+  p6Match(q,loc(s.name)+" "+s.name.en+" "+(s.name.ar||"")+" "+loc(s.desc)+" "+s.cat))
+  .sort((a,b)=>p6Score(q,loc(b.name)+b.name.en)-p6Score(q,loc(a.name)+a.name.en));
+ $("#svcGrid").innerHTML=list.map(svcCard).join("");
+ $("#homeGrid").innerHTML=SERVICES.slice(0,4).map(svcCard).join("");
+ $$("[data-order]").forEach(b=>b.onclick=()=>openOrder(b.dataset.order));
+};
+filteredDesign=function(){
+ const q=($("#dSearch").value||"");
+ let list=DESIGN.filter(x=>
+  (dState.cat==="all"||x.cat===dState.cat)&&
+  (!dState.niche||x.niches.includes(dState.niche))&&
+  (!dState.style||x.styles.includes(dState.style))&&
+  (!dState.format||x.formats.includes(dState.format))&&
+  (!dState.price||x.price<=dState.price)&&
+  (!dState.delivery||x.delH<=dState.delivery)&&
+  (!dState.fav||dFavs().includes(x.id))&&
+  p6Match(q,loc(x.name)+" "+x.name.en+" "+(x.name.ar||"")+" "+x.cat+" "+
+   x.niches.join(" ")+" "+x.styles.join(" ")+" "+x.formats.join(" ")));
+ if(dState.sort==="low")list.sort((a,b)=>a.price-b.price);
+ else if(dState.sort==="high")list.sort((a,b)=>b.price-a.price);
+ else if(dState.sort==="fast")list.sort((a,b)=>a.delH-b.delH||b.pop-a.pop);
+ else if(p6Norm(q))list.sort((a,b)=>p6Score(q,loc(b.name)+b.name.en)-p6Score(q,loc(a.name)+a.name.en)||b.pop-a.pop);
+ else list.sort((a,b)=>b.pop-a.pop);
+ return list;
+};
+edFilteredTemplates=function(){
+ const q=(($("#edTplSearch")||{}).value||"");
+ const cat=($("#edTplCat")||{}).value||"all",niche=($("#edTplNiche")||{}).value||"",
+  style=($("#edTplStyle")||{}).value||"",format=($("#edTplFormat")||{}).value||"",
+  fp=($("#edTplFP")||{}).value||"",favOnly=$("#edTplFav")&&$("#edTplFav").classList.contains("on"),
+  recOnly=$("#edTplRecent")&&$("#edTplRecent").classList.contains("on");
+ let list=edTemplates().filter(x=>
+  (cat==="all"||x.cat===cat)&&(!niche||x.niches.includes(niche))&&(!style||x.style===style)&&
+  (!format||x.format===format)&&(!fp||(fp==="premium")===x.premium)&&
+  (!favOnly||edTplFavs().includes(x.id))&&(!recOnly||edTplRecent().includes(x.id))&&
+  p6Match(q,x.name+" "+x.cat+" "+x.niches.join(" ")+" "+x.style+" "+x.format+
+   " "+(x.base.name.en||"")+" "+(x.base.name.ar||"")+(x.premium?" premium مميز":" free مجاني")));
+ if(recOnly){const r=edTplRecent();list.sort((a,b)=>r.indexOf(a.id)-r.indexOf(b.id))}
+ else if(p6Norm(q))list.sort((a,b)=>p6Score(q,b.name)-p6Score(q,a.name));
+ return list;
+};
+mktFiltered=function(){
+ const q=(($("#mktSearch")||{}).value||"");
+ const cat=($("#mktCat")||{}).value||"all",sort=($("#mktSort")||{}).value||"new";
+ const maxP=parseFloat(($("#p6MktMaxPrice")||{}).value)||0;
+ const minR=parseFloat(($("#p6MktMinRating")||{}).value)||0;
+ const fp=($("#p6MktFP")||{}).value||"";
+ let list=mktListings.filter(x=>{
+  const eff=x.effectivePrice!=null?x.effectivePrice:x.price;
+  return (cat==="all"||x.category===cat)&&
+   (!maxP||eff<=maxP)&&(!minR||(x.rating||0)>=minR)&&
+   (!fp||(fp==="free"?(eff===0):(eff>0)))&&
+   p6Match(q,x.title+" "+x.description+" "+x.seller+" "+x.niche+" "+x.category+" "+x.kind)});
+ if(sort==="priceLow")list.sort((a,b)=>(a.effectivePrice??a.price)-(b.effectivePrice??b.price));
+ else if(sort==="priceHigh")list.sort((a,b)=>(b.effectivePrice??b.price)-(a.effectivePrice??a.price));
+ else if(sort==="rating")list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+ else if(sort==="sales")list.sort((a,b)=>(b.sales||0)-(a.sales||0));
+ else if(p6Norm(q))list.sort((a,b)=>p6Score(q,b.title)-p6Score(q,a.title));
+ else list.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ return list;
+};
+/* ---- curated packs: 24 coordinated multi-page packs ---- */
+const P6_PACKS=[
+ ["restaurant","🍽️",0,false,"1080×1080","Restaurant Launch Pack","حزمة إطلاق مطعم"],
+ ["cafe","☕",4,false,"1080×1350","Café Menu & Posts","قائمة ومنشورات مقهى"],
+ ["salon","💄",3,true,"1080×1350","Salon Glow Pack","حزمة تألق صالون"],
+ ["fitness","🏋️",6,false,"1080×1920","Fitness Coach Pack","حزمة مدرب لياقة"],
+ ["education","🎓",2,false,"1920×1080","Course Creator Pack","حزمة صانع دورات"],
+ ["kids","🧸",8,true,"1080×1080","Kids Learning Pack","حزمة تعليم أطفال"],
+ ["wedding","💍",9,true,"1080×1350","Wedding Invitation Suite","طقم دعوات زواج"],
+ ["ramadan","🌙",1,false,"1080×1920","Ramadan & Eid Pack","حزمة رمضان والعيد"],
+ ["charity","🤲",5,false,"1080×1080","Charity Campaign Pack","حزمة حملة خيرية"],
+ ["ecommerce","🛍️",7,true,"1080×1080","Product Sale Pack","حزمة بيع منتجات"],
+ ["fashion","👗",10,true,"1080×1350","Fashion Boutique Pack","حزمة بوتيك أزياء"],
+ ["travel","✈️",11,false,"1080×1920","Travel Promo Pack","حزمة ترويج سفر"],
+ ["clinic","🦷",12,true,"1080×1350","Clinic Trust Pack","حزمة ثقة عيادة"],
+ ["lawyer","⚖️",13,true,"1920×1080","Law Firm Pack","حزمة مكتب محاماة"],
+ ["coaching","🧭",14,false,"1080×1080","Life Coach Pack","حزمة مدرب حياة"],
+ ["podcast","🎙️",15,false,"1080×1080","Podcast Launch Pack","حزمة إطلاق بودكاست"],
+ ["gaming","🎮",16,true,"1280×720","Gaming Stream Pack","حزمة بث ألعاب"],
+ ["music","🎵",17,false,"1080×1080","Music Release Pack","حزمة إصدار موسيقي"],
+ ["automotive","🚗",18,true,"1080×1350","Car Service Pack","حزمة خدمة سيارات"],
+ ["cleaning","🧹",19,false,"1080×1080","Home Cleaning Pack","حزمة تنظيف منازل"],
+ ["photography","📷",20,true,"1080×1350","Photographer Pack","حزمة مصور"],
+ ["realestate","🏠",21,true,"1080×1350","Real Estate Listing Pack","حزمة عروض عقارية"],
+ ["creator","📣",22,false,"1080×1920","Creator Growth Pack","حزمة نمو صانع محتوى"],
+ ["shop","🏪",23,false,"1080×1080","Local Shop Pack","حزمة متجر محلي"]];
+const P6_PACK_PAGES=[
+ ["Cover","الغلاف","{title}","{title}","Fresh designs, ready to edit","تصاميم جديدة جاهزة للتعديل","START NOW","ابدأ الآن"],
+ ["Offer","العرض","Special offer","عرض خاص","Quality you can trust, prices you will love","جودة تثق بها وأسعار تحبها","SHOP NOW","تسوق الآن"],
+ ["Menu / Price","القائمة / الأسعار","Our prices","أسعارنا","Clear packages for every budget","باقات واضحة لكل ميزانية","SEE PRICES","شاهد الأسعار"],
+ ["Story","قصتنا","Our story","قصتنا","Made with care, for you and your family","صُنع بعناية لك ولعائلتك","LEARN MORE","اعرف المزيد"],
+ ["Reviews","آراء العملاء","Happy customers","عملاء سعداء","Real words from people we served","كلمات حقيقية ممن خدمناهم","JOIN THEM","انضم إليهم"],
+ ["Contact","تواصل","Get in touch","تواصل معنا","Message us today — we reply fast","راسلنا اليوم — نرد بسرعة","CONTACT US","تواصل معنا"]];
+function p6PackObj(p,i){
+ return {id:"pack-"+p[0],niche:p[0],icon:p[1],pal:p[2]%PALS.length,premium:p[3],
+  format:p[4],name:{en:p[5],ar:p[6]},idx:i};
+}
+function p6PackPages(pack){
+ const title=loc(pack.name);
+ return P6_PACK_PAGES.map((pg,i)=>({
+  role:lang==="ar"?pg[1]:pg[0],
+  headline:(lang==="ar"?pg[3]:pg[2]).replace("{title}",title),
+  sub:lang==="ar"?pg[5]:pg[4],cta:lang==="ar"?pg[7]:pg[6],
+  layout:i%7,pal:(pack.pal+i*3)%PALS.length}));
+}
+let p6PackOpen="";
+function renderPacks(){
+ const box=$("#p6Packs");if(!box)return;
+ box.innerHTML=P6_PACKS.map((p,i)=>{const pack=p6PackObj(p,i);
+  const [a,b,c]=PALS[pack.pal];
+  const pages=p6PackPages(pack);
+  return `<article class="tplcard">
+   <svg viewBox="0 0 300 170" style="width:100%;border-radius:10px" role="img">
+    <rect width="300" height="170" fill="${c}"/><circle cx="252" cy="34" r="52" fill="${b}"/>
+    <rect x="22" y="30" width="120" height="16" rx="8" fill="${a}"/>
+    <rect x="22" y="60" width="190" height="20" rx="10" fill="#24313a" opacity=".8"/>
+    <rect x="22" y="94" width="130" height="14" rx="7" fill="#24313a" opacity=".5"/>
+    <text x="24" y="152" font-size="36">${pack.icon}</text></svg>
+   <b>${esc(loc(pack.name))}</b><br>
+   <small>#${esc(pack.niche)} · ${esc(pack.format)} · ${fmtN(pages.length)} ${t("packPages")} ·
+   ${pack.premium?"⭐ "+t("premiumPack"):"🆓 "+t("freePack")}</small>
+   <div class="rowbtns">
+    <button class="btnGhost" type="button" data-p6packprev="${pack.id}">${t("previewPack")}</button>
+    <button class="btn" type="button" data-p6packapply="${pack.id}">${t("applyPack")}</button>
+   </div>
+   ${p6PackOpen===pack.id?`<div class="order">${pages.map((pg,j)=>{
+     const [pa,pb,pc]=PALS[pg.pal];
+     return `<div style="display:flex;gap:10px;align-items:center;margin:6px 0">
+      <svg viewBox="0 0 90 60" style="width:72px;border-radius:8px;flex:0 0 72px">
+       <rect width="90" height="60" fill="${pc}"/><circle cx="72" cy="14" r="16" fill="${pb}"/>
+       <rect x="8" y="12" width="44" height="7" rx="3" fill="${pa}"/>
+       <rect x="8" y="26" width="58" height="6" rx="3" fill="#24313a" opacity=".7"/>
+       <text x="8" y="54" font-size="15">${pack.icon}</text></svg>
+      <span><b>${fmtN(j+1)}. ${esc(pg.role)}</b><br><small>${esc(pg.headline)} — ${esc(pg.sub)}</small></span></div>`}).join("")}
+    </div>`:""}
+  </article>`}).join("");
+ box.querySelectorAll("[data-p6packprev]").forEach(b=>b.onclick=()=>{
+  p6PackOpen=p6PackOpen===b.dataset.p6packprev?"":b.dataset.p6packprev;renderPacks()});
+ box.querySelectorAll("[data-p6packapply]").forEach(b=>b.onclick=()=>{
+  const i=P6_PACKS.findIndex(p=>"pack-"+p[0]===b.dataset.p6packapply);
+  if(i>=0)p6ApplyPack(p6PackObj(P6_PACKS[i],i))});
+}
+function p6ApplyPack(pack){
+ if(pack.premium&&!edPremiumUnlocked()){edUnlockPremium();return}
+ const dims={"1080×1080":[1080,1080],"1080×1350":[1080,1350],
+  "1080×1920":[1080,1920],"1920×1080":[1920,1080],"1280×720":[1280,720]};
+ const [w,h]=dims[pack.format]||[1080,1080];
+ edSnapshot();
+ edProject=edNewProject(w,h,loc(pack.name));
+ edProject.pages=p6PackPages(pack).map(pg=>{
+  edProject.page=0;
+  const tpl={pal:pg.pal,layout:pg.layout,icon:pack.icon,
+   base:{name:pack.name,price:0}};
+  const page={bg:{type:"solid",c1:"#fff7ea",c2:"#0e7c7b"},elements:[]};
+  edProject.pages=[page];
+  page.elements=edLayoutElements(tpl,pg.headline,pg.sub,pg.cta);
+  return page;
+ });
+ edProject.page=0;edSel=null;edChanged();edSyncControls();
+ show("editor");toast(t("success"));
+}
+/* ---- recommendations with honest reasons ---- */
+function p6RecoDesign(){
+ const favs=dFavs(),bundle=dBundle(),recent=edTplRecent();
+ const favItems=DESIGN.filter(x=>favs.includes(x.id)||bundle.includes(x.id));
+ const cats={},niches={},styles={};
+ favItems.forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+1;
+  x.niches.forEach(n=>niches[n]=(niches[n]||0)+1);
+  x.styles.forEach(s=>styles[s]=(styles[s]||0)+1)});
+ const recentBases=new Set(recent.map(id=>id.replace(/-t\d+$/,"")));
+ const scored=DESIGN.map(x=>{
+  let score=0;const reasons=[];
+  if(cats[x.cat]){score+=3;reasons.push(t("recoFavCat")+": "+t(x.cat))}
+  const hn=x.niches.find(n=>niches[n]);
+  if(hn){score+=2;reasons.push(t("recoNiche")+": #"+hn)}
+  if(x.styles.some(s=>styles[s]))score+=1;
+  if(recentBases.has(x.id)){score+=2;reasons.push(t("recoRecent"))}
+  score+=x.pop/100;
+  if(!reasons.length)reasons.push(t("recoDemand"));
+  return {x,score,reasons};
+ }).sort((a,b)=>b.score-a.score);
+ return scored.slice(0,6);
+}
+function renderReco(){
+ const box=$("#p6Reco");if(!box)return;
+ const reco=p6RecoDesign();
+ box.innerHTML=reco.map(r=>`<article class="card dcard">${dPreview(r.x)}
+  <h3>${esc(loc(r.x.name))}</h3>
+  <p><small>💡 ${t("whyReco")}: ${esc(r.reasons.join(" · "))}</small></p>
+  <div class="price">${fmtN(r.x.price)} π</div>
+  <div class="rowbtns"><button class="btn" type="button" data-p6reco-order="${r.x.id}">${t("order")}</button>
+  <button class="btnGhost" type="button" data-p6reco-fav="${r.x.id}">${dFavs().includes(r.x.id)?"♥":"♡"} ${t("favorites")}</button></div>
+ </article>`).join("");
+ box.querySelectorAll("[data-p6reco-order]").forEach(b=>b.onclick=()=>openDesignOrder(b.dataset.p6recoOrder));
+ box.querySelectorAll("[data-p6reco-fav]").forEach(b=>b.onclick=()=>{
+  let f=dFavs();f=f.includes(b.dataset.p6recoFav)?f.filter(x=>x!==b.dataset.p6recoFav):[...f,b.dataset.p6recoFav];
+  localStorage.setItem("psd-design-favs",JSON.stringify(f));renderReco();renderDesign()});
+ const mbox=$("#p6MktReco");
+ if(mbox){
+  const top=[...mktListings].filter(x=>(x.sales||0)>0||(x.rating||0)>0)
+   .sort((a,b)=>((b.rating||0)*2+(b.sales||0))-((a.rating||0)*2+(a.sales||0))).slice(0,4);
+  mbox.innerHTML=top.length?`<h3>💡 ${t("recommended")}</h3><div class="grid">`+
+   top.map(x=>`<article class="tplcard"><b>${esc(x.title)}</b><br>
+    <small>${t("whyReco")}: ${(x.sales||0)>0?t("recoBestSelling")+" · "+fmtN(x.sales)+" "+t("sales"):t("recoTopRated")+" ⭐ "+fmtN(x.rating||0)}</small>
+    <div class="price">${fmtN(x.effectivePrice??x.price)} π</div>
+    <div class="rowbtns"><button class="btn" type="button" data-p6mktbuy="${esc(x.id)}">${mktOwned(x.id)?t("owned"):t("buyNow")}</button></div>
+   </article>`).join("")+"</div>":"";
+  mbox.querySelectorAll("[data-p6mktbuy]").forEach(b=>b.onclick=()=>mktBuy(b.dataset.p6mktbuy));
+ }
+}
+/* ---- coupons & campaigns (client) ---- */
+let p6Campaigns=[],p6AdminCoupons=null;
+function p6AppliedCoupon(){
+ try{return JSON.parse(localStorage.getItem("psd-coupon")||"null")}catch(e){return null}
+}
+function p6CouponScope(itemId){
+ if(String(itemId).startsWith("marketplace-"))return "marketplace";
+ if(String(itemId).startsWith("premium-")||itemId==="editor-premium")return "premium";
+ return "services";
+}
+async function p6QuoteCoupon(code,scope,amount){
+ if(!accessToken){const a=await piAuth();if(!a)throw new Error("auth")}
+ const d=await apiAuth("/api/coupons",{method:"POST",body:JSON.stringify(
+  {action:"validate",code,scope,amount})});
+ if(!d.ok||!d.quote)throw new Error(d.error||"coupon");
+ return d;
+}
+function renderCouponBoxes(){
+ const applied=p6AppliedCoupon();
+ $$(".p6CouponBox").forEach(box=>{
+  box.innerHTML=`<h3>🎟️ ${t("coupons")}</h3><p class="note">${t("couponNote")}</p>
+  ${applied?`<p><b>${esc(applied.code)}</b> · ${t("couponApplied")} · ${esc(applied.scope)}
+   <button class="btnGhost" type="button" data-p6coupon-remove="1">${t("couponRemove")}</button></p>`
+  :`<div class="rowbtns"><input type="text" class="p6CouponCode" placeholder="${t("couponCode")}" style="flex:2;min-width:130px;text-transform:uppercase">
+    <select class="p6CouponScope" style="flex:1">
+     <option value="all">${t("scopeAll")}</option><option value="premium">${t("scopePremium")}</option>
+     <option value="marketplace">${t("scopeMarketplace")}</option><option value="services">${t("scopeServices")}</option></select>
+    <button class="btn2" type="button" data-p6coupon-apply="1">${t("applyCoupon")}</button></div>
+   <p class="note p6CouponMsg"></p>`}`;
+  const apply=box.querySelector("[data-p6coupon-apply]");
+  if(apply)apply.onclick=async()=>{
+   const code=box.querySelector(".p6CouponCode").value.trim().toUpperCase();
+   const scope=box.querySelector(".p6CouponScope").value;
+   const msg=box.querySelector(".p6CouponMsg");
+   if(!code){msg.textContent=t("error");return}
+   try{
+    const sample=scope==="premium"?15:20;
+    const d=await p6QuoteCoupon(code,scope,sample);
+    localStorage.setItem("psd-coupon",JSON.stringify({code,scope,
+     quoteId:d.quote.id,quoteScope:scope,quoteExpires:d.quote.expiresAt,
+     discount:d.quote.discount,sampleAmount:sample,samplePrice:d.quote.price}));
+    toast(t("couponApplied"));renderCouponBoxes();
+   }catch(e){msg.textContent=t("error")+" — "+t("couponNote")}
+  };
+  const rem=box.querySelector("[data-p6coupon-remove]");
+  if(rem)rem.onclick=()=>{localStorage.removeItem("psd-coupon");renderCouponBoxes()};
+ });
+ const camp=$("#p6Campaigns");
+ if(camp){
+  camp.innerHTML=p6Campaigns.length?`<h3>🔥 ${t("campaigns")}</h3><div class="cats">`+
+   p6Campaigns.map(c=>`<button type="button" class="cat" data-p6campaign="${esc(c.code)}" data-p6cscope="${esc(c.scope)}">
+    🎟️ ${esc(c.title||c.code)} · ${esc(c.code)} · ${c.type==="percent"?fmtN(c.value)+"%":"-"+fmtN(c.value)+" π"}
+    · ${t("saleEndsIn")} <span data-countdown="${esc(c.expiresAt)}"></span></button>`).join("")+"</div>":"";
+  camp.querySelectorAll("[data-p6campaign]").forEach(b=>b.onclick=async()=>{
+   try{const scope=b.dataset.p6cscope;
+    const d=await p6QuoteCoupon(b.dataset.p6campaign,scope,scope==="premium"?15:20);
+    localStorage.setItem("psd-coupon",JSON.stringify({code:b.dataset.p6campaign,scope,
+     quoteId:d.quote.id,quoteScope:scope,quoteExpires:d.quote.expiresAt}));
+    toast(t("couponApplied"));renderCouponBoxes();
+   }catch(e){toast(t("error"))}});
+ }
+}
+async function loadCampaigns(){
+ try{const d=await (await fetch("/api/coupons?type=campaigns")).json();
+  p6Campaigns=d.campaigns||[]}catch(e){p6Campaigns=[]}
+ renderCouponBoxes();
+}
+function renderAdminCoupons(){
+ const box=$("#p6AdminCoupons");if(!box)return;
+ if(username!==ADMIN_USER){box.innerHTML="";return}
+ const list=(p6AdminCoupons&&p6AdminCoupons.coupons)||[];
+ box.innerHTML=`<h2 class="sec">🎟️ ${t("createCoupon")}</h2>
+ <div class="row"><div><label>${t("couponCode")}</label><input id="p6CpCode" style="width:100%;text-transform:uppercase"></div>
+ <div><label>${t("couponType")}</label><select id="p6CpType" style="width:100%">
+  <option value="percent">${t("percent")}</option><option value="fixed">${t("fixedPi")}</option></select></div>
+ <div><label>${t("couponValue")}</label><input id="p6CpValue" type="number" value="10" style="width:100%"></div></div>
+ <div class="row"><div><label>${t("couponScope")}</label><select id="p6CpScope" style="width:100%">
+  <option value="all">${t("scopeAll")}</option><option value="premium">${t("scopePremium")}</option>
+  <option value="marketplace">${t("scopeMarketplace")}</option><option value="services">${t("scopeServices")}</option></select></div>
+ <div><label>${t("maxUses")}</label><input id="p6CpMax" type="number" value="100" style="width:100%"></div>
+ <div><label>${t("validDays")}</label><input id="p6CpDays" type="number" value="30" style="width:100%"></div></div>
+ <label><input type="checkbox" id="p6CpPublic"> ${t("publicCampaign")}</label>
+ <div class="rowbtns"><button class="btn" type="button" id="p6CpCreate">${t("createCoupon")}</button>
+ <button class="btnGhost" type="button" id="p6CpRefresh">${t("refresh")}</button></div>
+ <h3>${t("activeCoupons")} (${fmtN(list.length)})</h3>
+ ${list.map(c=>`<div class="order"><b>${esc(c.code)}</b> · ${c.type==="percent"?fmtN(c.value)+"%":"-"+fmtN(c.value)+" π"}
+  · ${esc(c.scope)} · ${fmtN(c.uses||0)}/${c.maxUses?fmtN(c.maxUses):"∞"} · ${fmtD(c.expiresAt)}
+  ${c.active===false?"· ✕":""} ${c.publicCampaign?"· 🔥":""}
+  ${c.active!==false?`<button class="btnGhost" type="button" data-p6cp-off="${esc(c.code)}">${t("deactivate")}</button>`:""}</div>`).join("")}
+ <h2 class="sec">⚡ ${t("setFlashSale")}</h2>
+ <div class="row"><div><label>${t("myListings")}</label><select id="p6SaleListing" style="width:100%">
+  ${mktListings.map(x=>`<option value="${esc(x.id)}">${esc(x.title)} · ${fmtN(x.price)} π</option>`).join("")}</select></div>
+ <div><label>${t("salePrice")}</label><input id="p6SalePrice" type="number" step="0.01" style="width:100%"></div>
+ <div><label>${t("saleHours")}</label><input id="p6SaleHours" type="number" value="48" style="width:100%"></div></div>
+ <div class="rowbtns"><button class="btn" type="button" id="p6SaleSet">${t("setFlashSale")}</button>
+ <button class="btnGhost" type="button" id="p6SaleClear">${t("clearSale")}</button></div>`;
+ const post=async(body)=>apiAuth("/api/coupons",{method:"POST",body:JSON.stringify(body)});
+ $("#p6CpCreate").onclick=async()=>{try{
+  await post({action:"create",code:$("#p6CpCode").value,type:$("#p6CpType").value,
+   value:parseFloat($("#p6CpValue").value),scope:$("#p6CpScope").value,
+   maxUses:parseInt($("#p6CpMax").value,10),days:parseInt($("#p6CpDays").value,10),
+   publicCampaign:$("#p6CpPublic").checked,title:$("#p6CpCode").value.trim().toUpperCase()});
+  toast(t("success"));p6AdminCoupons=null;loadAdminCoupons();loadCampaigns();
+ }catch(e){toast(t("error"))}};
+ $("#p6CpRefresh").onclick=()=>{p6AdminCoupons=null;loadAdminCoupons()};
+ box.querySelectorAll("[data-p6cp-off]").forEach(b=>b.onclick=async()=>{
+  try{await post({action:"deactivate",code:b.dataset.p6cpOff});
+   toast(t("success"));p6AdminCoupons=null;loadAdminCoupons();loadCampaigns()}
+  catch(e){toast(t("error"))}});
+ $("#p6SaleSet").onclick=async()=>{try{
+  await mktPost({action:"flashSale",listingId:$("#p6SaleListing").value,
+   salePrice:parseFloat($("#p6SalePrice").value),hours:parseFloat($("#p6SaleHours").value)});
+  toast(t("success"));loadMarketplace()}catch(e){toast(t("error"))}};
+ $("#p6SaleClear").onclick=async()=>{try{
+  await mktPost({action:"flashSale",listingId:$("#p6SaleListing").value,clear:true});
+  toast(t("success"));loadMarketplace()}catch(e){toast(t("error"))}};
+}
+async function loadAdminCoupons(){
+ if(username!==ADMIN_USER||!accessToken){renderAdminCoupons();return}
+ if(!p6AdminCoupons){
+  try{p6AdminCoupons=await apiAuth("/api/coupons?type=admin")}catch(e){p6AdminCoupons={coupons:[]}}
+ }
+ renderAdminCoupons();
+}
+/* payFor wrapper: apply coupon discount before Pi payment */
+const _p6PayFor=payFor;
+payFor=async function(item,onDone,orderObj){
+ const applied=p6AppliedCoupon();
+ const scope=p6CouponScope(item.id);
+ window.__p6Coupon=null;
+ if(applied&&applied.code&&(applied.scope==="all"||applied.scope===scope)){
+  try{
+   const originalAmount=item.price;
+   const d=await p6QuoteCoupon(applied.code,scope,originalAmount);
+   const quoteId=d.quote.id;
+   applied.quoteId=quoteId;applied.quoteScope=scope;
+   applied.quoteExpires=d.quote.expiresAt;
+   localStorage.setItem("psd-coupon",JSON.stringify(applied));
+   item={...item,price:d.quote.price};
+   window.__p6Coupon={code:applied.code,quoteId,scope,
+    originalAmount:originalAmount,discounted:item.price};
+   if(orderObj){orderObj.couponCode=applied.code;orderObj.couponQuoteId=quoteId}
+   toast("🎟️ "+applied.code+" → "+fmtN(item.price)+" π");
+  }catch(e){toast(t("error")+" — "+t("coupons"));return false}
+ }
+ const wrapped=async(paymentId,txid)=>{
+  const c=window.__p6Coupon;
+  if(c){
+   localStorage.removeItem("psd-coupon");renderCouponBoxes();
+   if(String(item.id).startsWith("tpl-")){
+    try{await apiAuth("/api/coupons",{method:"POST",body:JSON.stringify(
+     {action:"redeem",code:c.code,scope:c.scope,amount:c.originalAmount,
+      paymentId:paymentId||"",quoteId:c.quoteId})})}catch(e){}
+   }
+   if(orderObj){const all=orders();const x=all.find(v=>v.code===orderObj.code);
+    if(x){x.price=c.discounted;x.couponCode=c.code;saveOrders(all);renderOrders()}}
+  }
+  if(onDone)onDone(paymentId,txid);
+ };
+ return _p6PayFor(item,wrapped,orderObj);
+};
+/* ---- onboarding, lessons, help ---- */
+const P6_LESSONS=[
+ ["editor","🖌️","editor","Design editor basics","أساسيات محرر التصميم",
+  "Pick a template, tap text to edit, drag elements, change colors, then export PNG. Everything is editable.",
+  "اختر قالبًا، اضغط النص لتحريره، اسحب العناصر، غيّر الألوان، ثم صدّر PNG. كل شيء قابل للتعديل."],
+ ["templates","🧩","editor","Find the right template","اعثر على القالب المناسب",
+  "Search by niche or style in English or Arabic. Heart templates to favorite them; premium templates unlock with Premium.",
+  "ابحث بالمجال أو الأسلوب بالعربية أو الإنجليزية. ضع قلبًا للمفضلة؛ القوالب المميزة تُفتح مع Premium."],
+ ["brand","🎨","editor","Brand kit in one tap","حزمة الهوية بضغطة",
+  "Save your colors, font and logo once, then apply them to any design for a consistent look.",
+  "احفظ ألوانك وخطك وشعارك مرة واحدة، ثم طبّقها على أي تصميم لمظهر متناسق."],
+ ["packs","📦","design","Curated packs","الحزم المنسقة",
+  "A pack gives you six coordinated pages: cover, offer, prices, story, reviews and contact. Apply all pages at once.",
+  "الحزمة تعطيك ست صفحات متناسقة: غلاف وعرض وأسعار وقصة وآراء وتواصل. طبّق كل الصفحات مرة واحدة."],
+ ["resize","📐","editor","Smart resize","تغيير المقاس الذكي",
+  "Turn an Instagram post into a story or cover: choose the new size and elements scale and move automatically.",
+  "حوّل منشور إنستغرام إلى قصة أو غلاف: اختر المقاس الجديد وتتحرك العناصر وتتدرج تلقائيًا."],
+ ["video","🎬","editor","Video studio","استوديو الفيديو",
+  "Your pages become scenes. Set duration and transitions, add music, preview, and export WebM where supported.",
+  "صفحاتك تصبح مشاهد. حدّد المدة والانتقالات، أضف موسيقى، عاين، وصدّر WebM حيث يدعم المتصفح."],
+ ["orders","🧾","services","Order a service","اطلب خدمة",
+  "Choose a service, write a clear brief, pay in Pi inside Pi Browser, and receive delivery on your Orders page.",
+  "اختر خدمة، اكتب طلبًا واضحًا، ادفع بـ Pi داخل متصفح Pi، واستلم التسليم في صفحة طلباتك."],
+ ["market","🛍️","market","Sell in the marketplace","بع في السوق",
+  "Publish your design as a template pack. After moderation, buyers pay in Pi and you keep 80% in your ledger.",
+  "انشر تصميمك كحزمة قوالب. بعد المراجعة يدفع المشترون بـ Pi وتحتفظ بـ80٪ في دفترك."],
+ ["premium","⭐","market","Premium plans","خطط Premium",
+  "Monthly, quarterly or yearly one-time Pi payments unlock premium templates. No auto-renew, ever.",
+  "دفعات Pi واحدة شهرية أو ربع سنوية أو سنوية تفتح القوالب المميزة. لا تجديد تلقائي أبدًا."],
+ ["coupons","🎟️","market","Coupons & campaigns","الكوبونات والحملات",
+  "Apply a coupon code before checkout. The discount is calculated and verified on the server at payment.",
+  "طبّق رمز كوبون قبل الدفع. يُحسب الخصم ويُتحقق منه على الخادم عند الدفع."],
+ ["share","🔗","editor","Share & comments","المشاركة والتعليقات",
+  "Create a read-only view link for a design. Anyone with the link can view; Pi users can comment; you can revoke anytime.",
+  "أنشئ رابط عرض للقراءة فقط. من لديه الرابط يعرض، ومستخدمو Pi يعلقون، وتستطيع الإلغاء أي وقت."],
+ ["safety","🛡️","more","Stay safe with Pi","ابق آمنًا مع Pi",
+  "Nuqta never asks for your recovery phrase or password. Sign-in and payment happen only inside Pi Browser.",
+  "Nuqta لا تطلب أبدًا عبارة الاسترداد أو كلمة المرور. الدخول والدفع فقط داخل متصفح Pi."]];
+const P6_FAQ=[
+ ["How do I pay?","كيف أدفع؟","Payments are in Pi only, inside Pi Browser. Sign in with Pi, choose a service or template, and confirm the Pi payment. Delivery appears in the app.",
+  "الدفع بـ Pi فقط داخل متصفح Pi. سجّل دخولك بـ Pi، اختر خدمة أو قالبًا، وأكّد دفعة Pi. يظهر التسليم داخل التطبيق."],
+ ["Where is my delivery?","أين تسليمي؟","On your Orders page after Pi sign-in. Custom orders include one free revision; if we miss the stated time, you may request a refund.",
+  "في صفحة طلباتك بعد دخول Pi. الطلبات المخصصة تشمل تعديلًا مجانيًا واحدًا؛ وإن تأخرنا عن الوقت المعلن يمكنك طلب الاسترداد."],
+ ["What is Premium?","ما هو Premium؟","Premium unlocks premium editor templates and packs. Plans are one-time Pi payments for 30, 90 or 365 days with no auto-renew.",
+  "Premium يفتح قوالب وحزم المحرر المميزة. الخطط دفعات Pi واحدة لـ30 أو 90 أو 365 يومًا دون تجديد تلقائي."],
+ ["How do coupons work?","كيف تعمل الكوبونات؟","Enter a code in the coupon box before checkout. One use per account; the server verifies the discount and the discounted Pi payment.",
+  "أدخل الرمز في صندوق الكوبون قبل الدفع. استخدام واحد لكل حساب؛ يتحقق الخادم من الخصم ومن دفعة Pi المخفضة."],
+ ["Can I sell my designs?","هل أستطيع بيع تصاميمي؟","Yes. Publish original template packs in the marketplace. After moderation, each sale records 80% for you as pending manual payout and 20% for Nuqta.",
+  "نعم. انشر حزم قوالب أصلية في السوق. بعد المراجعة يُسجل كل بيع 80٪ لك كدفعة يدوية معلقة و20٪ لـ Nuqta."],
+ ["When do creators get paid?","متى يُدفع للمبدعين؟","Payouts are manual and pending until Nuqta pays outside automatic app payments. Your ledger always shows what is owed; no date is guaranteed.",
+  "الدفعات يدوية ومعلقة حتى تدفع Nuqta خارج الدفعات التلقائية. دفترك يظهر المستحق دائمًا؛ لا تاريخ مضمون."],
+ ["Does Nuqta work offline?","هل يعمل Nuqta دون إنترنت؟","Installed as an app, the shell, lessons and your local drafts open offline. Pi sign-in, payments, orders and marketplace need a connection.",
+  "عند تثبيته كتطبيق تفتح الواجهة والدروس ومسوداتك المحلية دون إنترنت. دخول Pi والدفع والطلبات والسوق تحتاج اتصالًا."],
+ ["How do I install the app?","كيف أثبّت التطبيق؟","Tap Install app when offered, or use your browser menu: Add to Home Screen. Inside Pi Browser you can simply keep using the PiNet link.",
+  "اضغط تثبيت التطبيق عند ظهوره، أو من قائمة المتصفح: إضافة إلى الشاشة الرئيسية. داخل متصفح Pi يمكنك الاستمرار برابط PiNet."],
+ ["Are templates original?","هل القوالب أصلية؟","Yes. Nuqta templates, packs and elements are original material. Do not resell the raw library; use designs for your own projects.",
+  "نعم. قوالب وحزم وعناصر Nuqta مواد أصلية. لا تبع المكتبة الخام؛ استخدم التصاميم لمشاريعك."],
+ ["Can I use my own logo and photos?","هل أستخدم شعاري وصوري؟","Yes, upload material you own or may use. Images are compressed in your browser and stay in your project unless you save to your account.",
+  "نعم، ارفع مواد تملكها أو يحق لك استخدامها. تُضغط الصور في متصفحك وتبقى في مشروعك ما لم تحفظ في حسابك."],
+ ["What languages are supported?","ما اللغات المدعومة؟","The interface supports 20 languages with RTL for Arabic, Urdu and Persian. Design text can be translated for common marketing phrases.",
+  "الواجهة تدعم 20 لغة مع اتجاه يمين لليسار للعربية والأردية والفارسية. يمكن ترجمة عبارات تسويقية شائعة في التصميم."],
+ ["How do flash sales work?","كيف تعمل التخفيضات السريعة؟","A flash sale shows a lower price with a countdown. The server charges the sale price only while the sale is active.",
+  "التخفيض السريع يعرض سعرًا أقل مع عدّاد. يحسب الخادم سعر التخفيض فقط أثناء سريانه."],
+ ["What if a listing copies my work?","ماذا لو نسخ إعلان عملي؟","Report the listing from its preview. Moderation can remove listings that violate rights or rules, and related sales may be refunded.",
+  "أبلغ عن الإعلان من معاينته. تستطيع المراجعة إزالة الإعلانات المخالفة للحقوق أو القواعد، وقد تُسترد مبيعات مرتبطة."],
+ ["Is Nuqta part of Pi Network?","هل Nuqta جزء من Pi Network؟","No. Nuqta is an independent community service, not affiliated with or endorsed by Pi Network. It never asks for your recovery phrase.",
+  "لا. Nuqta خدمة مجتمع مستقلة، غير تابعة لـ Pi Network ولا معتمدة منها. ولا تطلب عبارة الاسترداد أبدًا."],
+ ["Can I get a refund?","هل يمكن الاسترداد؟","Custom orders: refund if not delivered in the stated time. Marketplace digital copies may limit refunds unless materially not as described or rights-defective.",
+  "الطلبات المخصصة: استرداد إن لم تُسلّم في الوقت المعلن. نسخ السوق الرقمية قد تحدّ الاسترداد إلا إن اختلفت جوهريًا عن الوصف أو خالفت الحقوق."],
+ ["How are recommendations chosen?","كيف تُختار التوصيات؟","From your favorites, recent templates and categories on this device, plus real marketplace ratings and sales. Each card explains why it is shown.",
+  "من مفضلتك وقوالبك الأخيرة وفئاتك على هذا الجهاز، إضافة إلى تقييمات ومبيعات السوق الحقيقية. كل بطاقة تشرح سبب ظهورها."]];
+function p6LessonsDone(){
+ try{return JSON.parse(localStorage.getItem("psd-lessons-done")||"[]")}catch(e){return[]}
+}
+let p6LessonOpen="";
+function renderLessons(){
+ const box=$("#p6Lessons");if(!box)return;
+ const done=p6LessonsDone();
+ const pct=Math.round(done.length/P6_LESSONS.length*100);
+ box.innerHTML=`<p><b>${t("progress")}: ${fmtN(done.length)}/${fmtN(P6_LESSONS.length)} · ${fmtN(pct)}%</b></p>
+ <div style="height:14px;border-radius:8px;background:var(--soft);overflow:hidden;margin-bottom:12px">
+  <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--teal),var(--amber))"></div></div>`+
+ P6_LESSONS.map(l=>`<div class="order">
+  <b>${l[1]} ${esc(lang==="ar"?l[4]:l[3])}</b> ${done.includes(l[0])?"✅":""}
+  ${p6LessonOpen===l[0]?`<p>${esc(lang==="ar"?l[6]:l[5])}</p>
+   <div class="rowbtns"><button class="btn2" type="button" data-p6lesson-go="${l[2]}">${t("lessonOpen")}</button>
+   <button class="btn" type="button" data-p6lesson-done="${l[0]}">${done.includes(l[0])?"✅ ":""}${t("markDone")}</button></div>`
+  :`<div class="rowbtns"><button class="btnGhost" type="button" data-p6lesson-open="${l[0]}">${t("lessonOpen")}</button></div>`}
+ </div>`).join("");
+ box.querySelectorAll("[data-p6lesson-open]").forEach(b=>b.onclick=()=>{
+  p6LessonOpen=b.dataset.p6lessonOpen;renderLessons()});
+ box.querySelectorAll("[data-p6lesson-go]").forEach(b=>b.onclick=()=>show(b.dataset.p6lessonGo));
+ box.querySelectorAll("[data-p6lesson-done]").forEach(b=>b.onclick=()=>{
+  let d=p6LessonsDone();
+  d=d.includes(b.dataset.p6lessonDone)?d.filter(x=>x!==b.dataset.p6lessonDone):[...d,b.dataset.p6lessonDone];
+  localStorage.setItem("psd-lessons-done",JSON.stringify(d));renderLessons()});
+}
+function renderFaq(){
+ const box=$("#p6Faq");if(!box)return;
+ const q=($("#p6FaqSearch")||{}).value||"";
+ const list=P6_FAQ.filter(f=>p6Match(q,f[0]+" "+f[1]+" "+f[2]+" "+f[3]));
+ box.innerHTML=list.map(f=>`<div class="order"><b>${esc(lang==="ar"?f[1]:f[0])}</b>
+  <p>${esc(lang==="ar"?f[3]:f[2])}</p></div>`).join("")||`<p class="note">${t("noOrders")}</p>`;
+}
+/* guided tour */
+const P6_TOUR=[
+ ["home","#signBtn","Sign in with Pi here. Payments and orders need Pi Browser.","سجّل دخولك بـ Pi هنا. الدفع والطلبات يحتاجان متصفح Pi."],
+ ["design","#openEditorBtn","Open the free design editor: templates, text, shapes, layers and PNG export.","افتح محرر التصميم المجاني: قوالب ونصوص وأشكال وطبقات وتصدير PNG."],
+ ["design","#p6PacksTitle","Curated packs give you six coordinated pages at once.","الحزم المنسقة تعطيك ست صفحات متناسقة مرة واحدة."],
+ ["market","#mktSearch","Search the creator marketplace, use coupons, and catch flash sales.","ابحث في سوق المبدعين، استخدم الكوبونات، والحق التخفيضات السريعة."],
+ ["orders","#bottomNav","Your orders and delivery live here after Pi sign-in.","طلباتك وتسليمك هنا بعد دخول Pi."],
+ ["more","#p6HelpTitle","Lessons and help live here. Replay this tour anytime.","الدروس والمساعدة هنا. أعد الجولة أي وقت."]];
+let p6TourStep=-1;
+function p6TourShow(step){
+ p6TourStep=step;
+ let ov=$("#p6TourOverlay");
+ if(step<0||step>=P6_TOUR.length){
+  if(ov)ov.remove();localStorage.setItem("psd-tour-seen","1");return;
+ }
+ const [scr,sel,en,ar]=P6_TOUR[step];
+ show(scr);
+ setTimeout(()=>{
+  const el=document.querySelector(sel);
+  if(!ov){ov=document.createElement("div");ov.id="p6TourOverlay";
+   ov.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(20,30,36,.55)";
+   document.body.appendChild(ov)}
+  const r=el?el.getBoundingClientRect():{top:120,left:20,width:200,height:60};
+  const rtl=RTL.has(lang);
+  ov.innerHTML=`<div style="position:absolute;top:${Math.max(8,r.top-8)}px;left:${Math.max(8,r.left-8)}px;
+    width:${Math.min(innerWidth-16,r.width+16)}px;height:${r.height+16}px;
+    border:3px solid var(--amber);border-radius:16px;pointer-events:none"></div>
+   <div dir="${rtl?"rtl":"ltr"}" style="position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(96px + env(safe-area-inset-bottom));width:min(92vw,480px);
+    background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:var(--shadow)">
+    <b>${t("guidedTour")} · ${fmtN(step+1)}/${fmtN(P6_TOUR.length)}</b>
+    <p>${esc(lang==="ar"?ar:en)}</p>
+    <div class="rowbtns">
+     ${step>0?`<button class="btnGhost" type="button" id="p6TourBack">${t("tourBack")}</button>`:""}
+     <button class="btn" type="button" id="p6TourNext">${step===P6_TOUR.length-1?t("tourDone"):t("tourNext")}</button>
+     <button class="btnGhost" type="button" id="p6TourSkip">${t("tourSkip")}</button>
+    </div></div>`;
+  const nx=$("#p6TourNext"),bk=$("#p6TourBack"),sk=$("#p6TourSkip");
+  if(nx)nx.onclick=()=>p6TourShow(step+1);
+  if(bk)bk.onclick=()=>p6TourShow(step-1);
+  if(sk)sk.onclick=()=>p6TourShow(-1);
+ },350);
+}
+/* ---- PWA install/update + performance ---- */
+let p6InstallPrompt=null,p6SwReg=null;
+function renderInstall(){
+ $$(".p6InstallBox").forEach(box=>{
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  box.innerHTML=standalone?`<p class="note">✅ ${t("installApp")}</p>`
+   :`<div class="rowbtns"><button class="btn2" type="button" data-p6install="1">📲 ${t("installApp")}</button></div>
+     <p class="note">${t("installNote")} ${t("installIos")}</p>`;
+  const b=box.querySelector("[data-p6install]");
+  if(b)b.onclick=async()=>{
+   if(p6InstallPrompt){p6InstallPrompt.prompt();
+    try{await p6InstallPrompt.userChoice}catch(e){}
+    p6InstallPrompt=null;renderInstall()}
+   else toast(t("installIos"));
+  };
+ });
+ const perf=$("#p6Perf");
+ if(perf){
+  let kb=0;
+  try{const nav=performance.getEntriesByType("navigation")[0];
+   kb=Math.round(((nav&&(nav.encodedBodySize||nav.transferSize))||0)/1024)}catch(e){}
+  if(!kb)kb=Math.round(document.documentElement.outerHTML.length/1024);
+  perf.textContent=t("perfNote")+" · "+fmtN(kb)+" KB · "+
+   fmtN(edTemplates().length)+" "+t("templates")+" · "+fmtN(DESIGN.length)+" "+t("design");
+ }
+}
+function p6CompressImage(file,maxDim,quality){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+    if(scale>=1&&file.size<350000){URL.revokeObjectURL(url);
+     const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;
+     r.readAsDataURL(file);return}
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    resolve(c.toDataURL(file.type==="image/png"?"image/png":"image/jpeg",quality));
+   }catch(e){reject(e)}
+  };
+  img.onerror=reject;img.src=url;
+ });
+}
+/* ---- render/init phase 6 ---- */
+let p6Rendered={};
+function renderPhase6(){
+ renderReco();
+ if(p6Rendered.packs)renderPacks();
+ if(p6Rendered.lessons)renderLessons();
+ if(p6Rendered.faq)renderFaq();
+ renderCouponBoxes();renderInstall();loadAdminCoupons();
+ p6RecentChips("#search","services");p6RecentChips("#dSearch","design");
+ p6RecentChips("#edTplSearch","templates");p6RecentChips("#mktSearch","market");
+}
+const _p6ApplyLang=applyLang;
+applyLang=function(){_p6ApplyLang();renderPhase6()};
+const _p6RenderPhase5=renderPhase5;
+renderPhase5=function(){_p6RenderPhase5();renderReco();renderCouponBoxes();loadAdminCoupons()};
+const _p6Show=show;
+show=function(scr){
+ _p6Show(scr);
+ if(scr==="design"&&!p6Rendered.packs){p6Rendered.packs=true;renderPacks()}
+ if(scr==="more"&&!p6Rendered.lessons){p6Rendered.lessons=true;p6Rendered.faq=true;
+  renderLessons();renderFaq()}
+ if(scr==="home")renderReco();
+};
+window.p6OnSignIn=function(){loadAdminCoupons();renderCouponBoxes()};
+const _p6PiAuth=piAuth;
+piAuth=async function(){const a=await _p6PiAuth();if(a)window.p6OnSignIn();return a};
+function p6CountdownTick(){
+ $$("[data-countdown]").forEach(el=>{
+  const end=new Date(el.dataset.countdown).getTime();
+  const ms=end-Date.now();
+  if(!(ms>0)){el.textContent="0:00:00";return}
+  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+  el.textContent=fmtN(h)+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ });
+}
+function initPhase6(){
+ /* lazy heavy sections */
+ const lazy=(id,key,fn)=>{
+  const el=document.getElementById(id);if(!el)return;
+  if(!("IntersectionObserver" in window)){p6Rendered[key]=true;fn();return}
+  const io=new IntersectionObserver(es=>{
+   if(es.some(e=>e.isIntersecting)){io.disconnect();
+    if(!p6Rendered[key]){p6Rendered[key]=true;fn()}}},{rootMargin:"240px"});
+  io.observe(el);
+ };
+ lazy("p6Packs","packs",renderPacks);
+ lazy("p6Lessons","lessons",renderLessons);
+ lazy("p6Faq","faq",renderFaq);
+ const faqSearch=$("#p6FaqSearch");if(faqSearch)faqSearch.placeholder=t("faqSearch");
+ if(faqSearch)faqSearch.oninput=()=>{p6Rendered.faq=true;renderFaq()};
+ ["#p6MktMaxPrice","#p6MktMinRating","#p6MktFP"].forEach(id=>{
+  const e=$(id);if(e)e.onchange=()=>{mktLimit=24;renderPhase5()}});
+ const tourBtn=$("#p6TourBtn");if(tourBtn)tourBtn.onclick=()=>p6TourShow(0);
+ if(!localStorage.getItem("psd-tour-seen")){
+  const banner=$("#p6TourBanner");
+  if(banner)banner.style.display="";
+  const start=$("#p6TourStart");if(start)start.onclick=()=>{
+   banner.style.display="none";p6TourShow(0)};
+  const dismiss=$("#p6TourDismiss");if(dismiss)dismiss.onclick=()=>{
+   banner.style.display="none";localStorage.setItem("psd-tour-seen","1")};
+ }
+ /* image compression before upload/insert */
+ const up=$("#edUpload");
+ if(up)up.onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const src=await p6CompressImage(f,1600,.82);
+   edAdd(edEl("image",{src,x:edProject.w*.2,y:edProject.h*.25,
+    w:edProject.w*.6,h:edProject.h*.5}))}catch(err){toast(t("error"))}};
+ const rep=$("#toolReplace");
+ if(rep)rep.onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const el=edSelected();if(!el||el.type!=="image"){toast(t("error"));return}
+  try{const src=await p6CompressImage(f,1600,.82);
+   edSnapshot();el.src=src;edChanged()}catch(err){toast(t("error"))}};
+ /* PWA */
+ addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();p6InstallPrompt=e;renderInstall()});
+ addEventListener("appinstalled",()=>{p6InstallPrompt=null;renderInstall()});
+ if("serviceWorker" in navigator&&
+    (location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("/sw.js").then(reg=>{
+   p6SwReg=reg;
+   reg.addEventListener("updatefound",()=>{
+    const nw=reg.installing;if(!nw)return;
+    nw.addEventListener("statechange",()=>{
+     if(nw.state==="installed"&&navigator.serviceWorker.controller){
+      const box=$("#p6UpdateBox");
+      if(box){box.style.display="";
+       box.innerHTML=`<p><b>${t("updateReady")}</b>
+        <button class="btn2" type="button" id="p6Reload">${t("reloadNow")}</button></p>`;
+       $("#p6Reload").onclick=()=>{
+        if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+        setTimeout(()=>location.reload(),300)};
+      }
+     }});
+   });
+  }).catch(()=>{});
+ }
+ loadCampaigns();
+ renderPhase6();
+ p6CountdownTick();setInterval(p6CountdownTick,1000);
+}
+document.addEventListener("DOMContentLoaded",initPhase6);
 
 document.addEventListener("DOMContentLoaded",init);
 </script>
