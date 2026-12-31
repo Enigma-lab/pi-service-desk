@@ -322,7 +322,12 @@ iframe#webFrame{background:#fff}
     <div class="edgrid"><div><label data-i="projectName"></label><input type="text" id="planTitle"></div>
     <div><label data-i="schedulePost"></label><input type="datetime-local" id="planWhen" style="width:100%"></div>
     <div><label data-i="category"></label><select id="planChannel"><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option><option>LinkedIn</option><option>X</option><option>Telegram</option></select></div></div>
-    <div class="edbar"><button class="btn2" id="planAdd" type="button" data-i="schedulePost"></button></div>
+    <div class="edgrid"><div><label data-i="caption"></label><input type="text" id="planCaption" style="width:100%"></div>
+    <div><label data-i="hashtags"></label><input type="text" id="planTags" style="width:100%" placeholder="#design #offer"></div></div>
+    <div class="edbar"><button class="btn2" id="planAdd" type="button" data-i="schedulePost"></button>
+    <button class="btnGhost" id="planCsv" type="button" data-i="exportCsv"></button>
+    <button class="btnGhost" id="planIcs" type="button" data-i="exportIcs"></button></div>
+    <div id="planCal"></div><div id="planRemind"></div>
     <div id="planList"></div></div>
   <div class="edpanel"><h3>🎬 <span data-i="videoStudio"></span></h3><p class="note" data-i="videoNote"></p>
     <canvas id="vidCanvas" width="854" height="480" style="width:100%;border-radius:14px;background:#111"></canvas>
@@ -381,6 +386,38 @@ iframe#webFrame{background:#fff}
     <div><label>&nbsp;</label><button class="btn" id="shareCreate" type="button" style="width:100%" data-i="createShare"></button></div></div>
     <label data-i="shareLink"></label><input type="text" id="shareLinkOut" readonly style="width:100%">
     <h4 data-i="myShares"></h4><div id="shareList"></div></div>
+  <div class="edpanel"><h3>🗄️ <span data-i="assetLib"></span></h3><p class="note" data-i="assetNote"></p>
+    <div class="edgrid"><div><label data-i="uploadAsset"></label><input type="file" id="assetFile" accept="image/png,image/jpeg,image/webp,image/gif,.woff2,.woff,.ttf,.otf" style="width:100%"></div>
+    <div><label>&nbsp;</label><button class="btn2" id="assetUpload" type="button" data-i="uploadAsset" style="width:100%"></button></div></div>
+    <div class="tplgrid" id="assetGrid"></div></div>
+  <div class="edpanel"><h3>🕰️ <span data-i="versionHistory"></span></h3><p class="note" data-i="versionNote"></p>
+    <div class="edgrid"><div><label data-i="versionName"></label><input type="text" id="verName" style="width:100%"></div>
+    <div><label>&nbsp;</label><button class="btn2" id="verSave" type="button" data-i="saveVersion" style="width:100%"></button></div></div>
+    <div id="verList"></div></div>
+  <div class="edpanel"><h3>🧾 <span data-i="bulkCreate"></span></h3><p class="note" data-i="bulkNote"></p>
+    <label data-i="bulkData"></label><textarea id="bulkData" style="min-height:110px" placeholder="name,price,date&#10;Sara,25 Pi,2027-01-05&#10;Omar,30 Pi,2027-01-06"></textarea>
+    <div class="edbar"><button class="btn" id="bulkGen" type="button" data-i="bulkGenerate"></button>
+    <button class="btn2" id="bulkZip" type="button" data-i="bulkExportZip"></button></div>
+    <p class="note" id="bulkOut"></p></div>
+  <div class="edpanel"><h3>🖨️ <span data-i="printStudio"></span></h3><p class="note" data-i="printNote"></p>
+    <div class="edgrid"><div><label data-i="printProduct"></label><select id="printProduct"></select></div>
+    <div><label><input type="checkbox" id="printGuides" checked> <span data-i="printGuides"></span></label></div></div>
+    <canvas id="printCanvas" width="900" height="620" style="width:100%;border-radius:14px;background:#e8e2d6"></canvas>
+    <p class="note" id="printWarn"></p>
+    <div class="edbar"><button class="btn2" id="printPng" type="button" data-i="printExport"></button>
+    <button class="btnGhost" id="printPdf" type="button">🖨 PDF</button>
+    <button class="btn" id="printOrder" type="button" data-i="printOrder"></button></div></div>
+  <div class="edpanel"><h3>♿ <span data-i="qualityCheck"></span> · 🌍 <span data-i="translateDesign"></span></h3>
+    <p class="note" data-i="qualityNote"></p>
+    <div class="edbar"><button class="btn" id="qcRun" type="button" data-i="runCheck"></button></div>
+    <div id="qcOut"></div>
+    <div class="edgrid"><div><label data-i="translateTo"></label><select id="trLang"></select></div>
+    <div><label>&nbsp;</label><button class="btn2" id="trRun" type="button" data-i="translateDesign" style="width:100%"></button></div></div>
+    <p class="note" data-i="translateNote"></p></div>
+  <div class="edpanel"><h3>👥 <span data-i="teamFolders"></span></h3><p class="note" data-i="teamNote"></p>
+    <div class="edgrid"><div><label data-i="teamName"></label><input type="text" id="teamName" style="width:100%"></div>
+    <div><label>&nbsp;</label><button class="btn2" id="teamCreate" type="button" data-i="createTeam" style="width:100%"></button></div></div>
+    <div id="teamList"></div></div>
 <div class="edpanel"><h3>💾 <span data-i="myProjects"></span></h3>
     <div class="edbar"><button class="btn2" id="edServerSave" type="button" data-i="serverSave"></button>
     <button class="btnGhost" id="edShareJson" type="button" data-i="shareJson"></button></div>
@@ -479,6 +516,8 @@ const LANGS=[["en","English"],["ar","العربية"],["fr","Français"],["es","
 const RTL=new Set(["ar","ur","fa"]);
 Object.assign(DICT.en,{"videoStudio": "Video studio", "videoNote": "Turn your design pages into scenes. Set duration and transition per scene, add generated tone music or your own audio, preview, then export WebM where your browser supports recording.", "scene": "Scene", "durationSec": "Seconds", "transition": "Transition", "fade": "Fade", "slide": "Slide", "zoom": "Zoom", "noneT": "None", "addScene": "Add scene", "dupScene": "Duplicate scene", "delScene": "Delete scene", "play": "Play", "pause": "Pause", "seek": "Seek", "musicTone": "Generated tone music", "uploadAudio": "Upload your audio", "exportVideo": "Export WebM video", "videoFallback": "Video export is not supported in this browser. Preview still works; try a browser with MediaRecorder.", "totalTime": "Total time", "docsBoard": "Docs & whiteboard", "docsNote": "Write documents with headings, paragraphs, checklists, tables and images. Whiteboard: sticky notes, connectors and free drawing. Saved on this device.", "docTitle": "Document title", "addHeading": "Add heading", "addPara": "Add paragraph", "addCheck": "Add checklist", "addTable": "Add table", "addImage": "Add image", "exportJson": "Export JSON", "whiteboard": "Whiteboard", "addNote": "Add sticky note", "connectNotes": "Connect notes", "drawMode": "Free draw", "clearBoard": "Clear board", "noteText": "Note text", "webBuilder": "One-page website builder", "webNote": "Build a one-page site and download it as a standalone HTML file. Nuqta does not host it; upload the file to your own hosting. Contact is shown as text, email or phone only.", "siteTitle": "Site title", "siteTagline": "Tagline", "hero": "Hero", "features": "Features", "gallery": "Gallery", "pricing": "Pricing", "faq": "FAQ", "contactSec": "Contact", "previewSite": "Preview site", "downloadHtml": "Download HTML file", "sectionText": "Section text (one item per line)", "shareComments": "Share & comments", "shareNote": "Create a read-only view link for this design. Anyone with the link can view it and, after Pi sign-in, comment. You can revoke the link anytime. Only your Pi username and comments are stored.", "createShare": "Create view link", "revoke": "Revoke", "expiresDays": "Expires in days", "shareLink": "View link", "myShares": "My share links", "comments": "Comments", "addComment": "Add comment", "commentPh": "Write a comment", "sharedDesign": "Shared design", "readOnly": "Read-only view", "shareExpired": "This share link is invalid, expired or revoked.", "signInComment": "Sign in with Pi to comment", "views": "views", "writingAsst": "Writing assistant", "writingNote": "Rule-based writing templates in English and Arabic — not AI. Pick a type and tone, generate options, insert into your design or copy.", "writeType": "Type", "headline": "Headline", "caption": "Caption", "productDesc": "Product description", "cta": "Call to action", "tone": "Tone", "friendly": "Friendly", "professional": "Professional", "exciting": "Exciting", "luxury": "Luxury", "topicPh": "Your topic or product", "generateText": "Generate text", "insertDesign": "Insert into design", "writeLang": "Writing language", "phase3Note": "Phase 3: video studio, docs & whiteboard, website builder, share links with comments, writing assistant, and more templates and elements — all original Nuqta tools."});
 Object.assign(DICT.ar,{"videoStudio": "استوديو الفيديو", "videoNote": "حوّل صفحات تصميمك إلى مشاهد. حدّد مدة وانتقال كل مشهد، أضف موسيقى نغمات مولّدة أو صوتك، عاين ثم صدّر WebM حيث يدعم متصفحك التسجيل.", "scene": "مشهد", "durationSec": "ثوانٍ", "transition": "الانتقال", "fade": "تلاشي", "slide": "انزلاق", "zoom": "تكبير", "noneT": "بدون", "addScene": "أضف مشهدًا", "dupScene": "انسخ المشهد", "delScene": "احذف المشهد", "play": "تشغيل", "pause": "إيقاف", "seek": "التنقل", "musicTone": "موسيقى نغمات مولّدة", "uploadAudio": "ارفع صوتك", "exportVideo": "تصدير فيديو WebM", "videoFallback": "تصدير الفيديو غير مدعوم في هذا المتصفح. المعاينة تعمل؛ جرّب متصفحًا يدعم MediaRecorder.", "totalTime": "المدة الكلية", "docsBoard": "المستندات والسبورة", "docsNote": "اكتب مستندات بعناوين وفقرات وقوائم وجداول وصور. السبورة: ملاحظات لاصقة وموصلات ورسم حر. يُحفظ على هذا الجهاز.", "docTitle": "عنوان المستند", "addHeading": "أضف عنوانًا", "addPara": "أضف فقرة", "addCheck": "أضف قائمة", "addTable": "أضف جدولًا", "addImage": "أضف صورة", "exportJson": "تصدير JSON", "whiteboard": "السبورة", "addNote": "أضف ملاحظة لاصقة", "connectNotes": "وصّل الملاحظات", "drawMode": "رسم حر", "clearBoard": "امسح السبورة", "noteText": "نص الملاحظة", "webBuilder": "منشئ موقع صفحة واحدة", "webNote": "ابنِ موقع صفحة واحدة ونزّله ملف HTML مستقلًا. نقطة لا تستضيفه؛ ارفع الملف إلى استضافتك. التواصل يظهر نصًا أو بريدًا أو هاتفًا فقط.", "siteTitle": "عنوان الموقع", "siteTagline": "الشعار النصي", "hero": "الواجهة", "features": "المزايا", "gallery": "المعرض", "pricing": "الأسعار", "faq": "الأسئلة الشائعة", "contactSec": "التواصل", "previewSite": "معاينة الموقع", "downloadHtml": "تنزيل ملف HTML", "sectionText": "نص القسم (عنصر في كل سطر)", "shareComments": "المشاركة والتعليقات", "shareNote": "أنشئ رابط عرض للقراءة فقط لهذا التصميم. من لديه الرابط يستطيع العرض، وبعد دخول Pi التعليق. تستطيع إلغاء الرابط أي وقت. يُحفظ اسمك في Pi والتعليقات فقط.", "createShare": "أنشئ رابط عرض", "revoke": "إلغاء", "expiresDays": "ينتهي بعد أيام", "shareLink": "رابط العرض", "myShares": "روابط مشاركتي", "comments": "التعليقات", "addComment": "أضف تعليقًا", "commentPh": "اكتب تعليقًا", "sharedDesign": "تصميم مشترك", "readOnly": "عرض للقراءة فقط", "shareExpired": "رابط المشاركة غير صالح أو منتهٍ أو ملغي.", "signInComment": "سجّل دخول Pi للتعليق", "views": "مشاهدة", "writingAsst": "مساعد الكتابة", "writingNote": "قوالب كتابة قائمة على قواعد بالإنجليزية والعربية — ليست ذكاءً اصطناعيًا. اختر النوع والأسلوب، ولّد خيارات، أدرجها في تصميمك أو انسخها.", "writeType": "النوع", "headline": "عنوان رئيسي", "caption": "تعليق منشور", "productDesc": "وصف منتج", "cta": "دعوة لاتخاذ إجراء", "tone": "الأسلوب", "friendly": "ودود", "professional": "مهني", "exciting": "حماسي", "luxury": "فاخر", "topicPh": "موضوعك أو منتجك", "generateText": "ولّد النص", "insertDesign": "أدرج في التصميم", "writeLang": "لغة الكتابة", "phase3Note": "المرحلة 3: استوديو فيديو، مستندات وسبورة، منشئ مواقع، روابط مشاركة بتعليقات، مساعد كتابة، وقوالب وعناصر أكثر — كلها أدوات أصلية من نقطة."});
+Object.assign(DICT.en,{"assetLib": "Asset library", "assetNote": "Sign in with Pi to save your images, logos and fonts (max about 700KB each, 50 assets). Insert images into designs; uploaded fonts load in your browser and can be applied to text. Only upload material you have rights to use.", "uploadAsset": "Upload asset", "insert": "Insert", "applyFont": "Use font", "versionHistory": "Version history", "versionNote": "Named versions save locally and, when signed in, on the server. Autosave snapshots are kept on this device.", "versionName": "Version name", "saveVersion": "Save version", "restore": "Restore", "bulkCreate": "Bulk create", "bulkNote": "Paste CSV/TSV with a header row. Put placeholders like {{name}} {{price}} {{date}} in text elements of the current page; one new page is generated per row (max 100).", "bulkData": "CSV / TSV data", "bulkGenerate": "Generate pages", "bulkExportZip": "Export pages ZIP", "printStudio": "Print studio", "printNote": "Preview with bleed (red) and safe margin (teal) guides. Colors are RGB; printed CMYK colors may shift, so order a proof for exact color. Nuqta prepares print-ready design files and design services — physical printing/shipping is not included.", "printProduct": "Print product", "printGuides": "Bleed / safe guides", "printExport": "Export print PNG", "printOrder": "Order print design", "qualityCheck": "Accessibility & quality checker", "qualityNote": "Checks text contrast against the background, tiny text, elements outside safe margins, and leftover placeholders or common spelling slips (English/Arabic basics).", "runCheck": "Run check", "translateDesign": "Translate design", "translateTo": "Translate to", "translateNote": "Dictionary translation of common marketing phrases into 20 languages, preserving layout. Limited vocabulary — untranslated words stay as-is; check before publishing.", "teamFolders": "Team folders", "teamNote": "Create a folder, invite Pi usernames as viewer, commenter or editor, and share projects asynchronously. Roles are enforced on the server. This is not real-time co-editing.", "teamName": "Folder name", "createTeam": "Create folder", "inviteUser": "Pi username", "invite": "Invite", "viewer": "Viewer", "commenter": "Commenter", "editorRole": "Editor", "owner": "Owner", "saveToTeam": "Save design here", "teamCommentPh": "Write a comment…", "caption": "Caption", "hashtags": "Hashtags", "exportCsv": "Export CSV", "exportIcs": "Export calendar (.ics)", "reminders": "Upcoming reminders", "calendar": "Calendar", "noIssues": "No issues found. Nice work!", "contrastIssue": "Low contrast", "tinyText": "Tiny text", "outsideSafe": "Outside safe margin", "placeholderLeft": "Placeholder left", "spellingHint": "Possible spelling", "fixHint": "Fix:", "attachDesign": "Design attached", "members": "Members", "sharedProjects": "Shared projects", "loadDesign": "Open", "signInFirst": "Sign in with Pi first"});
+Object.assign(DICT.ar,{"assetLib": "مكتبة الأصول", "assetNote": "سجّل دخولك بـ Pi لحفظ صورك وشعاراتك وخطوطك (حتى نحو 700KB لكل ملف، 50 أصلًا). أدرج الصور في التصاميم؛ الخطوط المرفوعة تُحمَّل في متصفحك ويمكن تطبيقها على النص. ارفع فقط مواد يحق لك استخدامها.", "uploadAsset": "رفع أصل", "insert": "إدراج", "applyFont": "استخدام الخط", "versionHistory": "سجل الإصدارات", "versionNote": "الإصدارات المسماة تُحفظ محليًا، وعند تسجيل الدخول على الخادم أيضًا. لقطات الحفظ التلقائي تبقى على هذا الجهاز.", "versionName": "اسم الإصدار", "saveVersion": "حفظ إصدار", "restore": "استعادة", "bulkCreate": "إنشاء جماعي", "bulkNote": "الصق CSV/TSV مع صف عناوين. ضع عناصر مثل {{name}} {{price}} {{date}} في نصوص الصفحة الحالية؛ تُنشأ صفحة جديدة لكل صف (حتى 100).", "bulkData": "بيانات CSV / TSV", "bulkGenerate": "إنشاء الصفحات", "bulkExportZip": "تصدير الصفحات ZIP", "printStudio": "استوديو الطباعة", "printNote": "معاينة مع خطوط القص (أحمر) والهامش الآمن (أخضر). الألوان RGB؛ ألوان الطباعة CMYK قد تختلف، فاطلب نسخة تجريبية للدقة. Nuqta تجهز ملفات وخدمات تصميم جاهزة للطباعة — الطباعة الفعلية والشحن غير مشمولين.", "printProduct": "منتج الطباعة", "printGuides": "خطوط القص / الأمان", "printExport": "تصدير PNG للطباعة", "printOrder": "طلب تصميم للطباعة", "qualityCheck": "فاحص الوصول والجودة", "qualityNote": "يفحص تباين النص مع الخلفية، والنص الصغير جدًا، والعناصر خارج الهوامش الآمنة، والعناصر النائبة المتبقية وأخطاء إملائية شائعة (أساسيات عربي/إنجليزي).", "runCheck": "تشغيل الفحص", "translateDesign": "ترجمة التصميم", "translateTo": "الترجمة إلى", "translateNote": "ترجمة قاموسية لعبارات تسويقية شائعة إلى 20 لغة مع الحفاظ على التخطيط. مفردات محدودة — الكلمات غير المترجمة تبقى كما هي؛ راجع قبل النشر.", "teamFolders": "مجلدات الفريق", "teamNote": "أنشئ مجلدًا وادعُ أسماء Pi كمشاهد أو معلّق أو محرر، وشارك المشاريع دون تزامن لحظي. الأدوار تُفرض على الخادم. هذا ليس تحريرًا مشتركًا لحظيًا.", "teamName": "اسم المجلد", "createTeam": "إنشاء مجلد", "inviteUser": "اسم مستخدم Pi", "invite": "دعوة", "viewer": "مشاهد", "commenter": "معلّق", "editorRole": "محرر", "owner": "المالك", "saveToTeam": "حفظ التصميم هنا", "teamCommentPh": "اكتب تعليقًا…", "caption": "التعليق", "hashtags": "الوسوم", "exportCsv": "تصدير CSV", "exportIcs": "تصدير تقويم (.ics)", "reminders": "تذكيرات قادمة", "calendar": "التقويم", "noIssues": "لا مشاكل. عمل جميل!", "contrastIssue": "تباين منخفض", "tinyText": "نص صغير جدًا", "outsideSafe": "خارج الهامش الآمن", "placeholderLeft": "عنصر نائب متبقٍ", "spellingHint": "إملاء محتمل", "fixHint": "الإصلاح:", "attachDesign": "التصميم مرفق", "members": "الأعضاء", "sharedProjects": "المشاريع المشتركة", "loadDesign": "فتح", "signInFirst": "سجّل دخولك بـ Pi أولًا"});
 Object.keys(DICT).forEach(l=>{Object.keys(DICT.en).forEach(k=>{if(!(k in DICT[l]))DICT[l][k]=DICT.en[k]})});
 const SERVICES=[
 {id:"translation",emo:"🌍",cat:"translation",price:10,del:"24h",name:{en:"Short Translation",ar:"ترجمة قصيرة",fr:"Traduction courte",es:"Traducción corta"},desc:{en:"Up to 300 words, human-checked, natural tone.",ar:"حتى 300 كلمة، مراجعة بشرية وأسلوب طبيعي.",fr:"Jusqu'à 300 mots, relu par un humain, ton naturel.",es:"Hasta 300 palabras, revisión humana, tono natural."}},
@@ -728,7 +767,7 @@ async function piAuth(){
  if(!piReady()){toast(t("piOnly"));return null}
  try{Pi.init({version:"2.0",sandbox:false});
  const auth=await Pi.authenticate(["username","payments"],onIncomplete);
- username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();return auth;
+ username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();return auth;
  }catch(e){toast(t("error"));return null}
 }
 function onIncomplete(payment){
@@ -2098,6 +2137,519 @@ function initPhase3(){
  const tok=new URLSearchParams(location.search).get("share");
  if(tok)shareViewLoad(tok);
 }
+/* ===== Nuqta Design Studio phase 4 (original) ===== */
+/* Library growth: +127 templates (5th layout), +40 elements */
+(function(){
+ const extraIcons=[["plane","M4 52L96 10L62 92L48 62z"],["train","M22 8h56v52H22zM22 44h56M32 76l-10 16M68 76l10 16M34 28a6 6 0 106 6 6 6 0 00-6-6zM60 28a6 6 0 106 6 6 6 0 00-6-6z"],
+ ["fish","M6 50C24 28 48 18 72 26l22-14-6 38 6 38-22-14C48 82 24 72 6 50zM30 44a5 5 0 105 5 5 5 0 00-5-5z"],
+ ["cat","M22 34L16 10l24 14h20l24-14-6 24a34 30 0 11-56 0zM36 54a5 6 0 105 6 5 6 0 00-5-6zM59 54a5 6 0 105 6 5 6 0 00-5-6zM44 72h12l-6 7z"],
+ ["dog","M28 20a14 20 0 014-28M72 20a14 20 0 00-4-28M50 22a30 28 0 1030 28 30 28 0 00-30-28zM38 48a5 6 0 105 6 5 6 0 00-5-6zM57 48a5 6 0 105 6 5 6 0 00-5-6zM43 66h14l-7 8z"],
+ ["tree","M50 4l28 36H62l24 30H56v26H44V70H14l24-30H22z"],["mountain","M4 88L38 28l18 26 12-16 28 50zM38 28l8 12-8 4-7-6z"],
+ ["wave","M2 62c14-16 28-16 42 0s28 16 42 0 12-12 12-12v14c-14 16-28 16-42 0S28 48 14 64 2 76 2 76zM2 34c14-16 28-16 42 0s28 16 42 0 12-12 12-12v14c-14 16-28 16-42 0S28 20 14 36 2 48 2 48z"],
+ ["diamond2","M50 8l34 30-34 54L16 38zM16 38h68M50 8L36 38l14 54 14-54z"],
+ ["ticket","M8 28h84v18a12 12 0 000 24v18H8V70a12 12 0 000-24zM62 34v8M62 48v8M62 62v8"]];
+ extraIcons.forEach((b,i)=>{["fill","outline","badge","duo"].forEach((st,j)=>
+  ED_ICONS.push({name:b[0],path:b[1],style:st,id:"icon-p4-"+i+"-"+j}))});
+ ED_STICKERS2.push("🧁","🍓","🌻","🦋","🐝","🍯","🥐","🧀","🍇","🥑","🌵","🪴","🎈","🪁","🧩","🎲","🛼","🚲","⛺","🔦");
+ for(let i=0;i<20;i++){const p=PALS[(i*2+1)%PALS.length];
+  ED_BG.push({type:i%2?"pattern":"gradient",c1:p[2],c2:p[1],name:(i%2?"Pattern ":"Gradient ")+"P4-"+(i+1)})}
+})();
+const _p4Templates=edTemplates;
+edTemplates=function(){
+ const out=_p4Templates();
+ DESIGN.forEach((x,i)=>{out.push({id:x.id+"-t4",cat:x.cat,niche:x.niches[i%x.niches.length],
+  niches:x.niches,style:x.styles[i%x.styles.length],format:x.formats[i%x.formats.length],
+  pal:(x.pal+13)%PALS.length,layout:4,premium:i%3===0,
+  name:loc(x.name)+" · 5",icon:x.icon,base:x})});
+ return out;
+};
+const _p4Layout=edLayoutElements;
+edLayoutElements=function(tpl,headline,sub,cta){
+ if(tpl.layout!==4)return _p4Layout(tpl,headline,sub,cta);
+ const [a,b,c]=PALS[tpl.pal%PALS.length],W=edProject.w,H=edProject.h,rtl=RTL.has(lang);
+ edPage().bg={type:"solid",c1:"#ffffff",c2:a};
+ const align=rtl?"right":"left",x0=rtl?W*.11:W*.07;
+ return [edEl("shape",{shape:"rect",x:0,y:0,w:W,h:H*.30,fill:a}),
+  edEl("shape",{shape:"ring",x:W*.74,y:H*.05,w:W*.18,h:W*.18,fill:b}),
+  edEl("sticker",{text:tpl.icon,x:x0,y:H*.07,w:W*.15,h:W*.15,size:W*.12}),
+  edEl("text",{text:headline,x:x0,y:H*.36,w:W*.84,h:H*.22,size:Math.max(42,W*.07),bold:true,color:"#24313a",align}),
+  edEl("shape",{shape:"divider",variant:"div-wave",x:x0,y:H*.60,w:W*.5,h:36,fill:b}),
+  edEl("text",{text:sub,x:x0,y:H*.66,w:W*.8,h:H*.13,size:Math.max(24,W*.03),color:"#40525c",align}),
+  edEl("shape",{shape:"badge",x:x0,y:H*.83,w:W*.34,h:74,fill:a}),
+  edEl("text",{text:cta,x:x0+16,y:H*.83+15,w:W*.30,h:44,size:31,bold:true,color:"#ffffff"})];
+};
+/* ---- assets ---- */
+let p4Assets=[],p4Versions=[],p4Teams=[];
+async function p4NeedAuth(){if(accessToken)return true;const a=await piAuth();
+ if(!a)toast(t("signInFirst"));return !!a}
+function p4FileDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+async function p4LoadAssets(){
+ if(!accessToken){p4Assets=[];p4RenderAssets();return}
+ try{const d=await apiAuth("/api/studio?type=assets");p4Assets=d.assets||[]}catch(e){p4Assets=[]}
+ p4RenderAssets();
+}
+function p4RenderAssets(){
+ const g=$("#assetGrid");if(!g)return;
+ g.innerHTML=p4Assets.length?p4Assets.map((a,i)=>`<div class="tplcard">
+  ${a.kind==="image"?`<img src="${a.dataUrl}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:10px">`
+   :`<div style="font-size:40px;text-align:center;padding:18px">Aa</div>`}
+  <b>${esc(a.name)}</b><br><small>${esc(a.kind)} · ${fmtN(Math.round(a.size/1024))} KB</small>
+  <div class="rowbtns"><button class="btn2" type="button" data-asset-use="${i}">${a.kind==="font"?t("applyFont"):t("insert")}</button>
+  <button class="btnGhost" type="button" data-asset-del="${esc(a.id)}">🗑</button></div></div>`).join("")
+  :`<p class="note">${t("noOrders")}</p>`;
+ $$("[data-asset-use]").forEach(b=>b.onclick=()=>p4UseAsset(p4Assets[+b.dataset.assetUse]));
+ $$("[data-asset-del]").forEach(b=>b.onclick=async()=>{
+  try{await apiAuth("/api/studio?type=asset&id="+encodeURIComponent(b.dataset.assetDel),{method:"DELETE"});
+   p4Assets=p4Assets.filter(a=>a.id!==b.dataset.assetDel);p4RenderAssets();toast(t("success"))}
+  catch(e){toast(t("error"))}});
+}
+async function p4UseAsset(a){
+ if(!a)return;
+ if(a.kind==="image"){
+  edAddCentered(edEl("image",{src:a.dataUrl,w:Math.min(520,edProject.w*.6),
+   h:Math.min(520,edProject.h*.6),fit:"contain"}));return;
+ }
+ const family="NuqtaFont-"+a.id.replace(/[^A-Za-z0-9-]/g,"");
+ try{
+  const ff=new FontFace(family,`url(${a.dataUrl})`);
+  await ff.load();document.fonts.add(ff);
+  if(!ED_FONTS.some(f=>f[1].includes(family))){
+   ED_FONTS.push([a.name.replace(/\.[^.]+$/,""),`'${family}',sans-serif`]);
+   const sel=$("#elFont");if(sel)sel.innerHTML=ED_FONTS.map(f=>
+    `<option value="${esc(f[1])}">${esc(f[0])}</option>`).join("");
+  }
+  const e=edSelected();
+  if(e&&(e.type==="text"||e.type==="sticker")){edSnapshot();e.font=`'${family}',sans-serif`;edChanged();edSyncControls()}
+  toast(t("success"));
+ }catch(err){toast(t("error"))}
+}
+async function p4UploadAsset(){
+ const f=$("#assetFile").files[0];if(!f){toast(t("error"));return}
+ if(!await p4NeedAuth())return;
+ const isFont=/\.(woff2|woff|ttf|otf)$/i.test(f.name);
+ try{
+  const dataUrl=await p4FileDataUrl(f);
+  const d=await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({
+   action:"assetAdd",kind:isFont?"font":"image",name:f.name,
+   mime:f.type||(isFont?"application/octet-stream":""),dataUrl})});
+  p4Assets.unshift(d.asset);p4RenderAssets();toast(t("success"));
+ }catch(e){toast(t("error"))}
+}
+/* ---- versions ---- */
+function p4LocalVersions(){try{return JSON.parse(localStorage.getItem("psd-versions")||"[]")}catch(e){return[]}}
+function p4SaveLocalVersion(name,auto){
+ const list=p4LocalVersions();
+ list.unshift({id:"lv-"+Date.now().toString(36),name:name||("Autosave "+new Date().toLocaleString()),
+  project:JSON.parse(JSON.stringify(edProject)),createdAt:new Date().toISOString(),auto:!!auto});
+ try{localStorage.setItem("psd-versions",JSON.stringify(list.slice(0,20)))}catch(e){}
+ p4RenderVersions();
+}
+let p4LastAuto=0;
+const _p4Autosave=edAutosave;
+edAutosave=function(){_p4Autosave();
+ const now=Date.now();
+ if(edProject&&now-p4LastAuto>120000){p4LastAuto=now;
+  const list=p4LocalVersions();
+  if(!list.length||JSON.stringify(list[0].project)!==JSON.stringify(edProject))
+   p4SaveLocalVersion("",true)}};
+async function p4LoadVersions(){
+ p4Versions=[];
+ if(accessToken&&edProject){try{
+  const d=await apiAuth("/api/studio?type=versions&projectId="+encodeURIComponent(edProject.id));
+  p4Versions=d.versions||[]}catch(e){}}
+ p4RenderVersions();
+}
+function p4RenderVersions(){
+ const box=$("#verList");if(!box)return;
+ const local=p4LocalVersions().map(v=>({...v,local:true}));
+ const all=[...p4Versions.map(v=>({...v,server:true})),...local]
+  .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,30);
+ box.innerHTML=all.length?all.map((v,i)=>`<div class="layerrow"><b>${esc(v.name)}</b>
+  <span>${v.server?"☁ Pi":"💾"} · ${esc(String(v.createdAt).slice(0,16).replace("T"," "))}</span>
+  <button class="btn2" type="button" data-ver-restore="${i}">${t("restore")}</button>
+  <button class="btnGhost" type="button" data-ver-dup="${i}">⧉ ${t("duplicate")}</button>
+  <button class="btnGhost" type="button" data-ver-del="${i}">🗑</button></div>`).join("")
+  :`<p class="note">${t("noOrders")}</p>`;
+ const apply=(v,dup)=>{edSnapshot();const p=JSON.parse(JSON.stringify(v.project));
+  if(dup){p.id="proj-"+Date.now().toString(36);p.name=(p.name||"Nuqta design")+" copy"}
+  edProject=p;edSel=null;edChanged();edSyncControls();p4LoadVersions();toast(t("success"))};
+ $$("[data-ver-restore]").forEach(b=>b.onclick=()=>apply(all[+b.dataset.verRestore],false));
+ $$("[data-ver-dup]").forEach(b=>b.onclick=()=>apply(all[+b.dataset.verDup],true));
+ $$("[data-ver-del]").forEach(b=>b.onclick=async()=>{const v=all[+b.dataset.verDel];
+  if(v.server&&accessToken){try{await apiAuth("/api/studio?type=version&projectId="+
+   encodeURIComponent(v.projectId||edProject.id)+"&id="+encodeURIComponent(v.id),{method:"DELETE"});
+   p4Versions=p4Versions.filter(x=>x.id!==v.id)}catch(e){}}
+  else localStorage.setItem("psd-versions",JSON.stringify(p4LocalVersions().filter(x=>x.id!==v.id)));
+  p4RenderVersions();toast(t("success"))});
+}
+async function p4SaveVersion(){
+ const name=$("#verName").value.trim()||("Version "+new Date().toLocaleString());
+ p4SaveLocalVersion(name,false);
+ if(accessToken){try{await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({
+   action:"versionAdd",projectId:edProject.id,name,project:edProject})});
+  await p4LoadVersions()}catch(e){toast(t("error"));return}}
+ $("#verName").value="";toast(t("success"));
+}
+/* ---- bulk create + store-only ZIP ---- */
+function p4ParseDelimited(text){
+ const lines=String(text||"").trim().split(/\r?\n/).filter(l=>l.trim());
+ if(lines.length<2)return{headers:[],rows:[]};
+ const delim=lines[0].includes("\t")?"\t":",";
+ const split=l=>{const out=[];let cur="",q=false;
+  for(let i=0;i<l.length;i++){const ch=l[i];
+   if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+   else if(ch==='"')q=true;else if(ch===delim){out.push(cur.trim());cur=""}else cur+=ch}
+  out.push(cur.trim());return out};
+ const headers=split(lines[0]).map(h=>h.replace(/^\{\{|\}\}$/g,"").trim());
+ const rows=lines.slice(1,101).map(l=>{const cells=split(l),o={};
+  headers.forEach((h,i)=>o[h]=cells[i]||"");return o});
+ return{headers,rows};
+}
+function p4BulkGenerate(){
+ const {headers,rows}=p4ParseDelimited($("#bulkData").value);
+ if(!rows.length){toast(t("error"));return}
+ edSnapshot();
+ const base=JSON.parse(JSON.stringify(edPage()));
+ rows.forEach(row=>{
+  const page=JSON.parse(JSON.stringify(base));
+  page.elements.forEach(e=>{
+   if(typeof e.text==="string")e.text=e.text.replace(/\{\{\s*([\w-]+)\s*\}\}/g,
+    (m,k)=>row[k]!=null?row[k]:m);
+   e.id=edId();
+  });
+  edProject.pages.push(page);
+ });
+ edProject.page=edProject.pages.length-rows.length;
+ edSel=null;edChanged();edSyncControls();
+ $("#bulkOut").textContent=fmtN(rows.length)+" · "+headers.join(", ");
+ toast(t("success"));
+}
+const P4_CRC=(()=>{const tab=[];for(let n=0;n<256;n++){let c=n;
+ for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tab[n]=c>>>0}
+ return bytes=>{let c=0xFFFFFFFF;for(const b of bytes)c=tab[(c^b)&255]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0}})();
+function p4ZipStore(files){ /* files: [{name,bytes:Uint8Array}] store-only ZIP */
+ const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+ const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+ files.forEach(f=>{
+  const name=enc.encode(f.name),crc=P4_CRC(f.bytes),size=f.bytes.length;
+  const head=new Uint8Array([0x50,0x4B,3,4,...u16(20),...u16(0x800),...u16(0),
+   ...u16(0),...u16(0x21),...u32(crc),...u32(size),...u32(size),
+   ...u16(name.length),...u16(0)]);
+  chunks.push(head,name,f.bytes);
+  central.push(new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x800),
+   ...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(size),...u32(size),
+   ...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]),name);
+  offset+=head.length+name.length+size;
+ });
+ const cdSize=central.reduce((s,c)=>s+c.length,0);
+ const end=new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),
+  ...u16(files.length),...u16(files.length),...u32(cdSize),...u32(offset),...u16(0)]);
+ return new Blob([...chunks,...central,end],{type:"application/zip"});
+}
+async function p4RenderPagePng(pageIdx){
+ const keep=edProject.page;edProject.page=pageIdx;
+ const c=document.createElement("canvas");c.width=edProject.w;c.height=edProject.h;
+ edRenderCanvas(c.getContext("2d"),c.width,c.height,true);
+ edProject.page=keep;
+ await new Promise(r=>setTimeout(r,30));
+ return new Promise(res=>c.toBlob(async b=>
+  res(new Uint8Array(await b.arrayBuffer())),"image/png"));
+}
+async function p4BulkZip(){
+ const files=[];
+ for(let i=0;i<edProject.pages.length;i++)
+  files.push({name:"page-"+String(i+1).padStart(3,"0")+".png",bytes:await p4RenderPagePng(i)});
+ edRender();
+ p3Download((edProject.name||"nuqta-design").replace(/[^\w-]+/g,"-")+"-pages.zip",p4ZipStore(files));
+ toast(t("success"));
+}
+/* ---- print studio ---- */
+const P4_PRINT=[
+ ["Business card 85×55mm",1004,650,18,"card"],["Flyer A5 148×210mm",1748,2480,35,"flat"],
+ ["Flyer A4 210×297mm",2480,3508,35,"flat"],["Poster A3 297×420mm",3508,4961,35,"flat"],
+ ["Menu A4 210×297mm",2480,3508,35,"flat"],["Sticker 70×70mm",827,827,18,"sticker"],
+ ["T-shirt print 300×300mm",3543,3543,0,"shirt"]];
+function p4PrintDraw(){
+ const sel=$("#printProduct");if(!sel||!edProject)return;
+ const [label,W,H,bleed,kind]=P4_PRINT[+sel.value||0];
+ const cv=$("#printCanvas"),ctx=cv.getContext("2d");
+ ctx.fillStyle="#e8e2d6";ctx.fillRect(0,0,cv.width,cv.height);
+ const scale=Math.min((cv.width-80)/W,(cv.height-80)/H);
+ const dw=W*scale,dh=H*scale,ox=(cv.width-dw)/2,oy=(cv.height-dh)/2;
+ if(kind==="shirt"){
+  ctx.fillStyle="#334155";ctx.beginPath();
+  ctx.moveTo(ox+dw*.30,oy);ctx.lineTo(ox+dw*.08,oy+dh*.10);ctx.lineTo(ox,oy+dh*.34);
+  ctx.lineTo(ox+dw*.20,oy+dh*.42);ctx.lineTo(ox+dw*.20,oy+dh);ctx.lineTo(ox+dw*.80,oy+dh);
+  ctx.lineTo(ox+dw*.80,oy+dh*.42);ctx.lineTo(ox+dw,oy+dh*.34);ctx.lineTo(ox+dw*.92,oy+dh*.10);
+  ctx.lineTo(ox+dw*.70,oy);ctx.quadraticCurveTo(ox+dw*.5,oy+dh*.14,ox+dw*.30,oy);
+  ctx.closePath();ctx.fill();
+ }
+ const tmp=document.createElement("canvas");tmp.width=edProject.w;tmp.height=edProject.h;
+ edRenderCanvas(tmp.getContext("2d"),tmp.width,tmp.height,true);
+ const pad=kind==="shirt"?.22:0;
+ ctx.save();
+ if(kind==="sticker"){ctx.beginPath();ctx.arc(cv.width/2,cv.height/2,Math.min(dw,dh)/2,0,Math.PI*2);ctx.clip()}
+ ctx.drawImage(tmp,ox+dw*pad,oy+dh*pad,dw*(1-2*pad),dh*(1-2*pad));
+ ctx.restore();
+ if($("#printGuides").checked&&kind!=="shirt"){
+  ctx.strokeStyle="#dc2626";ctx.lineWidth=2;ctx.strokeRect(ox,oy,dw,dh);
+  const b=bleed*scale,safe=Math.max(24*scale,10);
+  ctx.strokeStyle="#0e7c7b";ctx.setLineDash([8,6]);
+  ctx.strokeRect(ox+b+safe,oy+b+safe,dw-2*(b+safe),dh-2*(b+safe));ctx.setLineDash([]);
+ }
+ const dpiNote=W>3000?"300dpi":"300dpi";
+ $("#printWarn").textContent=label+" · "+fmtN(W)+"×"+fmtN(H)+"px · "+dpiNote+
+  " · RGB → CMYK may shift colors.";
+}
+async function p4PrintExport(){
+ const [label,W,H]=P4_PRINT[+$("#printProduct").value||0];
+ const c=document.createElement("canvas");c.width=W;c.height=H;
+ const ctx=c.getContext("2d");
+ const tmp=document.createElement("canvas");tmp.width=edProject.w;tmp.height=edProject.h;
+ edRenderCanvas(tmp.getContext("2d"),tmp.width,tmp.height,true);
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);ctx.drawImage(tmp,0,0,W,H);
+ c.toBlob(b=>p3Download("nuqta-print-"+label.replace(/[^\w]+/g,"-")+".png",b),"image/png");
+}
+function p4PrintOrder(){
+ const [label]=P4_PRINT[+$("#printProduct").value||0];
+ const item=DESIGN.find(x=>x.cat==="marketing")||DESIGN[0];
+ openDesignOrder(item.id);
+ $("#reqText").value=(lang==="ar"?"تصميم جاهز للطباعة: ":"Print-ready design: ")+label+
+  (lang==="ar"?" — ملف تصميم فقط، دون طباعة فعلية أو شحن.":" — design file only, no physical printing or shipping.");
+}
+/* ---- quality checker ---- */
+function p4HexRgb(hex){const m=String(hex||"").match(/^#([0-9a-f]{6})$/i);
+ if(!m)return null;const n=parseInt(m[1],16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function p4Lum(rgb){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+ return .2126*f(rgb[0])+.7152*f(rgb[1])+.0722*f(rgb[2])}
+function p4Contrast(a,b){const x=p4HexRgb(a),y=p4HexRgb(b);if(!x||!y)return null;
+ const l1=p4Lum(x),l2=p4Lum(y);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+const P4_SPELL={teh:"the",recieve:"receive",seperate:"separate",occured:"occurred",
+ adress:"address",tommorow:"tomorrow",definately:"definitely",goverment:"government",
+ "انشاء":"إنشاء","ان شاء":"إن شاء","هاذا":"هذا","لاكن":"لكن","انتي":"أنتِ","شكرن":"شكرًا"};
+function p4Quality(){
+ const issues=[],bg=edPage().bg,safe=Math.max(36,edProject.w*.04);
+ edEls().forEach(e=>{
+  const label=(e.text?String(e.text).slice(0,28):e.type);
+  if(e.x<safe||e.y<safe||e.x+e.w>edProject.w-safe||e.y+e.h>edProject.h-safe)
+   if(e.type==="text"||e.type==="sticker")
+    issues.push({k:"outsideSafe",label,fix:"Move text inside the teal safe margin."});
+  if(e.type!=="text"&&e.type!=="sticker")return;
+  const ratio=p4Contrast(e.color,bg.type==="gradient"?bg.c2:bg.c1);
+  if(ratio&&ratio<4.5)issues.push({k:"contrastIssue",
+   label:label+" ("+ratio.toFixed(1)+":1)",fix:"Use darker text or a lighter background (aim 4.5:1+)."});
+  if((e.size||48)<24)issues.push({k:"tinyText",label,fix:"Increase font size to at least 24px."});
+  if(/\{\{[^}]+\}\}|\[[^\]]{2,40}\]/.test(e.text||""))
+   issues.push({k:"placeholderLeft",label,fix:"Replace the placeholder with real text."});
+  Object.keys(P4_SPELL).forEach(w=>{
+   if(new RegExp("(^|\\s)"+w+"(\\s|$)","i").test(e.text||""))
+    issues.push({k:"spellingHint",label:w+" → "+P4_SPELL[w],fix:"Check spelling."})});
+ });
+ $("#qcOut").innerHTML=issues.length?issues.map(i=>
+  `<div class="note">⚠️ <b>${t(i.k)}</b>: ${esc(i.label)}<br><small>${t("fixHint")} ${esc(i.fix)}</small></div>`).join("")
+  :`<div class="note">✅ ${t("noIssues")}</div>`;
+}
+/* ---- translate design (dictionary, common marketing phrases) ---- */
+const P4_PHRASES=[
+ ["big sale","تخفيضات كبيرة","grande vente","gran oferta","grande promoção","großer Ausverkauf","grande saldi","большая распродажа","büyük indirim","بڑی سیل","बड़ी सेल","বড় সেল","obral besar","大促销","大セール","대세일","giảm giá lớn","ลดครั้งใหญ่","حراج بزرگ","ofa kubwa"],
+ ["new arrival","وصل حديثًا","nouveauté","novedad","novidade","neu eingetroffen","nuovo arrivo","новое поступление","yeni gelen","نئی آمد","नया आया","নতুন এসেছে","kedatangan baru","新品上市","新着","신상품","hàng mới","สินค้าใหม่","ورود جدید","bidhaa mpya"],
+ ["special offer","عرض خاص","offre spéciale","oferta especial","oferta especial","Sonderangebot","offerta speciale","специальное предложение","özel teklif","خاص پیشکش","विशेष ऑफर","বিশেষ অফার","penawaran khusus","特别优惠","特別オファー","특별 혜택","ưu đãi đặc biệt","ข้อเสนอพิเศษ","پیشنهاد ویژه","ofa maalum"],
+ ["shop now","تسوق الآن","acheter","comprar ahora","comprar agora","jetzt kaufen","acquista ora","купить сейчас","şimdi al","ابھی خریدیں","अभी खरीदें","এখনই কিনুন","belanja sekarang","立即购买","今すぐ購入","지금 구매","mua ngay","ช้อปเลย","همین حالا بخرید","nunua sasa"],
+ ["book now","احجز الآن","réserver","reservar ahora","reservar agora","jetzt buchen","prenota ora","забронировать","şimdi rezervasyon","ابھی بک کریں","अभी बुक करें","এখনই বুক করুন","pesan sekarang","立即预订","今すぐ予約","지금 예약","đặt ngay","จองเลย","همین حالا رزرو کنید","weka nafasi sasa"],
+ ["order today","اطلب اليوم","commander aujourd'hui","pide hoy","peça hoje","heute bestellen","ordina oggi","заказать сегодня","bugün sipariş ver","آج آرڈر کریں","आज ऑर्डर करें","আজই অর্ডার করুন","pesan hari ini","今日订购","今日注文","오늘 주문","đặt hôm nay","สั่งวันนี้","امروز سفارش دهید","agiza leo"],
+ ["join us","انضم إلينا","rejoignez-nous","únete","junte-se a nós","mach mit","unisciti a noi","присоединяйтесь","bize katıl","ہمارے ساتھ شامل ہوں","हमसे जुड़ें","আমাদের সাথে যোগ দিন","bergabunglah","加入我们","参加する","함께하세요","tham gia cùng chúng tôi","เข้าร่วมกับเรา","به ما بپیوندید","jiunge nasi"],
+ ["grand opening","الافتتاح الكبير","grande ouverture","gran apertura","grande inauguração","große Eröffnung","grande apertura","большое открытие","büyük açılış","شاندار افتتاح","भव्य उद्घाटن","গ্র্যান্ড ওপেনিং","pembukaan besar","盛大开业","グランドオープン","그랜드 오픈","khai trương","เปิดตัวอย่างยิ่งใหญ่","افتتاح بزرگ","ufunguzi mkubwa"],
+ ["thank you","شكرًا لك","merci","gracias","obrigado","danke","grazie","спасибо","teşekkürler","شکریہ","धन्यवाद","ধন্যবাদ","terima kasih","谢谢","ありがとう","감사합니다","cảm ơn","ขอบคุณ","متشکرم","asante"],
+ ["free delivery","توصيل مجاني","livraison gratuite","envío gratis","entrega grátis","kostenlose Lieferung","consegna gratuita","бесплатная доставка","ücretsiz teslimat","مفت ترسیل","मुफ़्त डिलीवरी","ফ্রি ডেলিভারি","gratis ongkir","免费配送","送料無料","무료 배송","giao hàng miễn phí","ส่งฟรี","ارسال رایگان","uwasilishaji bure"],
+ ["limited time","لفترة محدودة","durée limitée","tiempo limitado","tempo limitado","begrenzte Zeit","tempo limitato","ограниченное время","sınırlı süre","محدود وقت","सीमित समय","সীমিত সময়","waktu terbatas","限时","期間限定","한정 기간","thời gian có hạn","เวลาจำกัด","زمان محدود","muda mfupi"],
+ ["best quality","أفضل جودة","meilleure qualité","mejor calidad","melhor qualidade","beste Qualität","migliore qualità","лучшее качество","en iyi kalite","بہترین معیار","सर्वोत्तम गुणवत्ता","সেরা মান","kualitas terbaik","最佳品质","最高品質","최고 품질","chất lượng tốt nhất","คุณภาพดีที่สุด","بهترین کیفیت","ubora bora"],
+ ["welcome","مرحبًا","bienvenue","bienvenido","bem-vindo","willkommen","benvenuto","добро пожаловать","hoş geldiniz","خوش آمدید","स्वागत है","স্বাগতম","selamat datang","欢迎","ようこそ","환영합니다","chào mừng","ยินดีต้อนรับ","خوش آمدید","karibu"],
+ ["discount","خصم","remise","descuento","desconto","Rabatt","sconto","скидка","indirim","رعایت","छूट","ছাড়","diskon","折扣","割引","할인","giảm giá","ส่วนลด","تخفیف","punguzo"],
+ ["price","السعر","prix","precio","preço","Preis","prezzo","цена","fiyat","قیمت","कीमत","দাম","harga","价格","価格","가격","giá","ราคา","قیمت","bei"],
+ ["today","اليوم","aujourd'hui","hoy","hoje","heute","oggi","сегодня","bugün","آج","आज","আজ","hari ini","今天","今日","오늘","hôm nay","วันนี้","امروز","leo"]];
+function p4Translate(){
+ const target=$("#trLang").value,ti=LANGS.findIndex(l=>l[0]===target);
+ if(ti<0)return;
+ edSnapshot();let changed=0;
+ const sorted=[...P4_PHRASES].sort((a,b)=>b[0].length-a[0].length);
+ edProject.pages.forEach(p=>p.elements.forEach(e=>{
+  if(typeof e.text!=="string")return;
+  let txt=e.text;
+  sorted.forEach(ph=>{
+   ph.forEach((form,fi)=>{
+    if(!form||fi===ti)return;
+    const re=new RegExp(form.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+    if(re.test(txt)){txt=txt.replace(re,ph[ti]);changed++}
+   });
+  });
+  e.text=txt;
+  if(RTL.has(target)&&e.align==="left")e.align="right";
+  if(!RTL.has(target)&&e.align==="right")e.align="left";
+ }));
+ edChanged();edSyncControls();
+ toast(fmtN(changed)+" · "+t("translateDesign"));
+}
+/* ---- teams ---- */
+async function p4LoadTeams(){
+ if(!accessToken){p4Teams=[];p4RenderTeams();return}
+ try{const d=await apiAuth("/api/studio?type=teams");p4Teams=d.teams||[]}catch(e){p4Teams=[]}
+ p4RenderTeams();
+}
+function p4RoleLabel(r){return r==="owner"?t("owner"):r==="editor"?t("editorRole"):
+ r==="commenter"?t("commenter"):t("viewer")}
+function p4RenderTeams(){
+ const box=$("#teamList");if(!box)return;
+ box.innerHTML=p4Teams.length?p4Teams.map((tm,ti)=>`<div class="note">
+  <b>📁 ${esc(tm.name)}</b> · ${p4RoleLabel(tm.role)} · @${esc(tm.owner)}<br>
+  <small>${t("members")}: ${Object.entries(tm.members||{}).map(([u,r])=>
+   "@"+esc(u)+" ("+p4RoleLabel(r)+")").join(", ")||"—"}</small>
+  ${tm.role==="owner"?`<div class="edgrid"><div><input type="text" id="teamInv-${ti}" placeholder="${t("inviteUser")}" style="width:100%"></div>
+   <div><select id="teamRole-${ti}"><option value="viewer">${t("viewer")}</option>
+   <option value="commenter">${t("commenter")}</option><option value="editor">${t("editorRole")}</option></select></div>
+   <div><button class="btn2" type="button" data-team-invite="${ti}" style="width:100%">${t("invite")}</button></div></div>`:""}
+  <h4>${t("sharedProjects")}</h4>
+  ${(tm.projects||[]).map(p=>`<div class="layerrow"><b>${esc(p.name)}</b>
+   <span>@${esc(p.updatedBy||"")} · 💬 ${fmtN(p.comments||0)}</span>
+   <button class="btn2" type="button" data-team-open="${ti}:${esc(p.id)}">${t("loadDesign")}</button>
+   ${(tm.role==="owner"||tm.role==="editor"||tm.role==="commenter")?
+    `<button class="btnGhost" type="button" data-team-comment="${ti}:${esc(p.id)}">💬</button>`:""}
+   </div>`).join("")||`<p class="note">${t("noOrders")}</p>`}
+  <div class="edbar">${(tm.role==="owner"||tm.role==="editor")?
+   `<button class="btn" type="button" data-team-save="${ti}">${t("saveToTeam")}</button>`:""}
+  ${tm.role==="owner"?`<button class="btnGhost" type="button" data-team-del="${ti}">🗑</button>`:""}</div>
+ </div>`).join(""):`<p class="note">${t("noOrders")}</p>`;
+ $$("[data-team-invite]").forEach(b=>b.onclick=async()=>{const tm=p4Teams[+b.dataset.teamInvite];
+  try{await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({action:"teamInvite",
+   teamId:tm.id,username:$("#teamInv-"+b.dataset.teamInvite).value,
+   role:$("#teamRole-"+b.dataset.teamInvite).value})});
+   await p4LoadTeams();toast(t("success"))}catch(e){toast(t("error"))}});
+ $$("[data-team-save]").forEach(b=>b.onclick=async()=>{const tm=p4Teams[+b.dataset.teamSave];
+  try{await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({action:"teamSaveProject",
+   teamId:tm.id,projectId:edProject.id,name:edProject.name,project:edProject})});
+   await p4LoadTeams();toast(t("success"))}catch(e){toast(t("error"))}});
+ $$("[data-team-open]").forEach(b=>b.onclick=async()=>{
+  const [ti,pid]=b.dataset.teamOpen.split(":");const tm=p4Teams[+ti];
+  try{const d=await apiAuth("/api/studio?type=teamProject&teamId="+
+   encodeURIComponent(tm.id)+"&projectId="+encodeURIComponent(pid));
+   edSnapshot();edProject=JSON.parse(JSON.stringify(d.project.project));
+   edSel=null;edChanged();edSyncControls();toast(t("success"))}catch(e){toast(t("error"))}});
+ $$("[data-team-comment]").forEach(b=>b.onclick=async()=>{
+  const [ti,pid]=b.dataset.teamComment.split(":");const tm=p4Teams[+ti];
+  const text=prompt(t("teamCommentPh"));if(!text)return;
+  try{await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({action:"teamComment",
+   teamId:tm.id,projectId:pid,text})});await p4LoadTeams();toast(t("success"))}
+  catch(e){toast(t("error"))}});
+ $$("[data-team-del]").forEach(b=>b.onclick=async()=>{const tm=p4Teams[+b.dataset.teamDel];
+  try{await apiAuth("/api/studio?type=team&id="+encodeURIComponent(tm.id),{method:"DELETE"});
+   await p4LoadTeams();toast(t("success"))}catch(e){toast(t("error"))}});
+}
+/* ---- planner upgrade ---- */
+function p4PlanExtra(){
+ const list=edPlanner();
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+ const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+ const byDay={};
+ list.forEach(x=>{const d=new Date(x.when);
+  if(d.getFullYear()===y&&d.getMonth()===m)(byDay[d.getDate()]=byDay[d.getDate()]||[]).push(x)});
+ let cells="";
+ for(let i=0;i<first.getDay();i++)cells+="<span></span>";
+ for(let d=1;d<=days;d++)cells+=`<span style="text-align:center;padding:6px 0;border-radius:8px;${byDay[d]?"background:var(--accent,#0e7c7b);color:#fff;font-weight:700":""}">${fmtN(d)}${byDay[d]?"<br>•".repeat(Math.min(3,byDay[d].length)):""}</span>`;
+ const cal=$("#planCal");
+ if(cal)cal.innerHTML=`<h4>🗓️ ${t("calendar")} · ${esc(new Intl.DateTimeFormat(lang,{month:"long",year:"numeric"}).format(now))}</h4>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${cells}</div>`;
+ const soon=list.filter(x=>{const d=new Date(x.when);return d>=now&&d-now<7*86400000})
+  .sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+ const rem=$("#planRemind");
+ if(rem)rem.innerHTML=soon.length?`<h4>🔔 ${t("reminders")}</h4>`+soon.map(x=>
+  `<div class="layerrow"><b>${esc(x.title)}</b><span>${esc(x.channel)} · ${esc(String(x.when).replace("T"," "))}</span></div>`).join(""):"";
+}
+const _p4RenderPlanner=renderPlanner;
+renderPlanner=function(){
+ const list=edPlanner().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+ $("#planList").innerHTML=list.length?list.map((x,i)=>
+  `<div class="layerrow"><b>${esc(x.title)}</b><span>${esc(x.channel)} · ${esc(String(x.when).replace("T"," "))}${x.snapshot?" · 🖼 "+t("attachDesign"):""}</span>
+   ${x.caption||x.tags?`<small>${esc(x.caption||"")} ${esc(x.tags||"")}</small>`:""}
+   <button class="btnGhost" data-plan-del="${i}" type="button">🗑</button></div>`).join("")
+  :`<p class="note">${t("noOrders")}</p>`;
+ $$("[data-plan-del]").forEach(b=>b.onclick=()=>{
+  const sorted=edPlanner().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+  sorted.splice(parseInt(b.dataset.planDel,10),1);
+  localStorage.setItem("psd-content-planner",JSON.stringify(sorted));renderPlanner()});
+ p4PlanExtra();
+};
+function p4PlanExport(kind){
+ const list=edPlanner().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+ if(kind==="csv"){
+  const q=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
+  const csv="title,when,channel,caption,hashtags\n"+
+   list.map(x=>[x.title,x.when,x.channel,x.caption,x.tags].map(q).join(",")).join("\n");
+  p3Download("nuqta-planner.csv",new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ }else{
+  const dt=s=>{const d=new Date(s);return d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z"};
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nuqta//Planner//EN",
+   ...list.flatMap((x,i)=>["BEGIN:VEVENT","UID:nuqta-"+i+"-"+Date.parse(x.when)+"@nuqta",
+    "DTSTAMP:"+dt(new Date()),"DTSTART:"+dt(x.when),
+    "SUMMARY:"+String(x.title||"").replace(/[\n,;]/g," ")+" ("+String(x.channel||"")+")",
+    "DESCRIPTION:"+String((x.caption||"")+" "+(x.tags||"")).replace(/[\n,;]/g," "),
+    "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","END:VALARM","END:VEVENT"]),
+   "END:VCALENDAR"].join("\r\n");
+  p3Download("nuqta-planner.ics",new Blob([ics],{type:"text/calendar"}));
+ }
+ toast(t("success"));
+}
+/* ---- phase 4 init / render ---- */
+function renderPhase4(){
+ const pp=$("#printProduct");
+ if(pp){const v=pp.value;pp.innerHTML=P4_PRINT.map((p,i)=>
+  `<option value="${i}">${esc(p[0])}</option>`).join("");if(v)pp.value=v}
+ const tl=$("#trLang");
+ if(tl){const v=tl.value||lang;tl.innerHTML=LANGS.map(l=>
+  `<option value="${l[0]}">${l[1]}</option>`).join("");tl.value=v}
+ p4RenderAssets();p4RenderVersions();p4RenderTeams();p4PrintDraw();
+}
+function p4OnSignIn(){p4LoadAssets();p4LoadVersions();p4LoadTeams()}
+function initPhase4(){
+ $("#assetUpload").onclick=p4UploadAsset;
+ $("#verSave").onclick=p4SaveVersion;
+ $("#bulkGen").onclick=p4BulkGenerate;
+ $("#bulkZip").onclick=()=>p4BulkZip().catch(()=>toast(t("error")));
+ $("#printProduct").onchange=p4PrintDraw;
+ $("#printGuides").onchange=p4PrintDraw;
+ $("#printPng").onclick=p4PrintExport;
+ $("#printPdf").onclick=()=>window.print();
+ $("#printOrder").onclick=p4PrintOrder;
+ $("#qcRun").onclick=p4Quality;
+ $("#trRun").onclick=p4Translate;
+ $("#teamCreate").onclick=async()=>{
+  if(!await p4NeedAuth())return;
+  try{await apiAuth("/api/studio",{method:"POST",body:JSON.stringify({
+   action:"teamCreate",name:$("#teamName").value})});
+   $("#teamName").value="";await p4LoadTeams();toast(t("success"))}
+  catch(e){toast(t("error"))}};
+ $("#planCsv").onclick=()=>p4PlanExport("csv");
+ $("#planIcs").onclick=()=>p4PlanExport("ics");
+ const planAdd=$("#planAdd");
+ planAdd.onclick=()=>{
+  const title=$("#planTitle").value.trim(),when=$("#planWhen").value;
+  if(!title||!when){toast(t("error"));return}
+  let snapshot="";
+  try{const c=document.createElement("canvas");
+   c.width=270;c.height=Math.round(270*edProject.h/edProject.w);
+   const ctx=c.getContext("2d");ctx.scale(270/edProject.w,270/edProject.w);
+   edRenderCanvas(ctx,edProject.w,edProject.h,true);
+   snapshot=c.toDataURL("image/jpeg",.6)}catch(e){}
+  const l=edPlanner();
+  l.push({title,when,channel:$("#planChannel").value,
+   caption:$("#planCaption").value.trim(),tags:$("#planTags").value.trim(),snapshot});
+  try{localStorage.setItem("psd-content-planner",JSON.stringify(l))}catch(e){
+   l[l.length-1].snapshot="";
+   localStorage.setItem("psd-content-planner",JSON.stringify(l))}
+  $("#planTitle").value="";$("#planCaption").value="";$("#planTags").value="";
+  renderPlanner();toast(t("success"))};
+ renderPhase4();
+}
 function initEditor(){
  if(!edProject)edProject=edLoadCurrent();
  $("#edPreset").innerHTML=ED_PRESETS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
@@ -2231,7 +2783,7 @@ function applyLang(){
  $("#cats").innerHTML=["all","writing","translation","business","bundle"].map(c=>`<button class="cat ${cat===c?"on":""}" data-cat="${c}">${t(c)}</button>`).join("");
  $$("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;applyLang()});
  $("#langNote").textContent=LANGS.map(l=>l[1]).join(" · ");
- renderServices();renderDesign();if(edProject){initPhase2();renderEditorTemplates();edRender();edRenderLayers();edRenderPages();renderPlanner();renderPhase3()}renderTemplates();renderOrders();renderUser();renderVotes();
+ renderServices();renderDesign();if(edProject){initPhase2();renderEditorTemplates();edRender();edRenderLayers();edRenderPages();renderPlanner();renderPhase3();renderPhase4()}renderTemplates();renderOrders();renderUser();renderVotes();
  if(current)openOrderKeep();
 }
 function openOrderKeep(){$("#ordTitle").textContent=loc(current.name);$("#ordPrice").textContent=fmtN(current.price)+" π"}
@@ -2269,6 +2821,7 @@ function init(){
  $("#voteBtn").onclick=()=>{const v=$("#voteText").value.trim();if(!v)return;let all=[];try{all=JSON.parse(localStorage.getItem("psd-votes")||"[]")}catch(e){}all.unshift(v);localStorage.setItem("psd-votes",JSON.stringify(all.slice(0,20)));$("#voteText").value="";renderVotes();toast(t("success"))};
  initEditor();
  initPhase3();
+ initPhase4();
  applyLang();
 }
 document.addEventListener("DOMContentLoaded",init);
