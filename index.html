@@ -571,6 +571,7 @@ img[loading=lazy]{background:var(--soft)}
   <input type="text" id="voteText">
   <div class="rowbtns"><button class="btn2" id="voteBtn" type="button" data-i="voteBtn"></button></div>
   <p class="note" id="voteList"></p>
+  <h2 class="sec">🧰 <span data-i="studio7"></span></h2><div class="rowbtns"><button class="btn" type="button" id="p7OpenBtn" data-i="studio7"></button></div>
   <h2 class="sec" id="p6HelpTitle">🎓 <span data-i="learn"></span> · <span data-i="lessons"></span></h2>
   <div class="rowbtns"><button class="btn2" id="p6TourBtn" type="button" data-i="startTour"></button></div>
   <div id="p6Lessons"></div>
@@ -585,6 +586,141 @@ img[loading=lazy]{background:var(--soft)}
   <h2 class="sec">🌐 <span data-i="language"></span> · <span data-i="theme"></span></h2>
   <p class="note" id="langNote"></p>
 </section>
+<section class="screen" id="scr-p7">
+  <h2 class="sec">🧑‍🤝‍🧑 <span data-i="collab"></span></h2>
+  <p class="note" data-i="collabNote"></p>
+  <div class="rowbtns">
+    <button class="btn" type="button" id="p7RoomCreate" data-i="createRoom"></button>
+    <button class="btn2" type="button" id="p7RoomSave" data-i="saveToRoom"></button>
+  </div>
+  <div id="p7Presence" class="note"></div>
+  <div id="p7Conflict" class="note" style="display:none"></div>
+  <div class="edgrid">
+    <div><label data-i="inviteUser"></label><input type="text" id="p7InviteName"></div>
+    <div><label data-i="role"></label><select id="p7InviteRole">
+      <option value="viewer">viewer</option><option value="commenter">commenter</option>
+      <option value="editor">editor</option></select></div>
+  </div>
+  <div class="rowbtns"><button class="btn2" type="button" id="p7InviteBtn" data-i="invite"></button></div>
+  <div class="edgrid"><div><label data-i="comment"></label><input type="text" id="p7CommentText" maxlength="500"></div></div>
+  <div class="rowbtns"><button class="btnGhost" type="button" id="p7CommentBtn" data-i="comment"></button></div>
+  <h3 data-i="myRooms"></h3><div id="p7Rooms"></div>
+  <h3 data-i="activity"></h3><div id="p7Activity"></div>
+
+  <h2 class="sec">📝 <span data-i="forms"></span></h2>
+  <p class="note" data-i="formsNote"></p>
+  <div id="p7PublicForm"></div>
+  <div class="edgrid">
+    <div><label data-i="formTitle"></label><input type="text" id="p7FormTitle" maxlength="120"></div>
+    <div><label data-i="description"></label><input type="text" id="p7FormDesc" maxlength="500"></div>
+    <div><label data-i="fieldLabel"></label><input type="text" id="p7FieldLabel" maxlength="160"></div>
+    <div><label data-i="fieldType"></label><select id="p7FieldType">
+      <option value="text">text</option><option value="choice">choice</option>
+      <option value="rating">rating ★</option><option value="date">date</option></select></div>
+    <div><label data-i="fieldOptions"></label><input type="text" id="p7FieldOptions"></div>
+    <div><label><input type="checkbox" id="p7FieldReq"> <span data-i="required"></span></label>
+    <label><input type="checkbox" id="p7FormAnon" checked> <span data-i="allowAnonymous"></span></label></div>
+  </div>
+  <div class="rowbtns">
+    <button class="btn2" type="button" id="p7FieldAdd" data-i="addField"></button>
+    <button class="btn" type="button" id="p7FormCreate" data-i="createForm"></button>
+  </div>
+  <div id="p7Fields"></div>
+  <label data-i="shareLink"></label><input type="text" id="p7FormLink" readonly>
+  <h3 data-i="myForms"></h3><div id="p7MyForms"></div>
+  <div id="p7Results"></div>
+
+  <h2 class="sec">✉️ <span data-i="emailBuilder"></span></h2>
+  <p class="note" data-i="emailNote"></p>
+  <div class="edgrid">
+    <div><label data-i="subject"></label><input type="text" id="p7EmSubject"></div>
+    <div><label data-i="preheader"></label><input type="text" id="p7EmPre"></div>
+    <div><label data-i="headline"></label><input type="text" id="p7EmTitle" value="Nuqta"></div>
+    <div><label data-i="cta"></label><input type="text" id="p7EmCta"></div>
+    <div><label data-i="textColor"></label><input type="color" id="p7EmColor" value="#0e7c7b"></div>
+    <div><label data-i="preview"></label><select id="p7EmDevice">
+      <option value="desktop">desktop</option><option value="mobile">mobile</option></select></div>
+  </div>
+  <label data-i="bodyText"></label><textarea id="p7EmBody" rows="5"></textarea>
+  <p class="note" id="p7EmSpam"></p>
+  <iframe id="p7EmFrame" title="email preview" sandbox="" style="width:100%;height:480px;border:1px solid #ddd;border-radius:14px;background:#fff"></iframe>
+  <div class="rowbtns">
+    <button class="btn" type="button" id="p7EmDownload" data-i="downloadHtml"></button>
+    <button class="btn2" type="button" id="p7EmCopy" data-i="copy"></button>
+  </div>
+
+  <h2 class="sec">📊 <span data-i="infographic"></span></h2>
+  <div class="edgrid">
+    <div><label data-i="headline"></label><input type="text" id="p7ChartTitle" value="Nuqta"></div>
+    <div><label data-i="chartType"></label><select id="p7ChartType">
+      <option value="bar">bar</option><option value="line">line</option>
+      <option value="pie">pie</option><option value="donut">donut</option></select></div>
+    <div><label data-i="textColor"></label><input type="color" id="p7ChartColor" value="#0e7c7b"></div>
+    <div><label data-i="textColor"></label><input type="color" id="p7ChartColor2" value="#ffb703"></div>
+  </div>
+  <label data-i="chartData"></label>
+  <textarea id="p7ChartData" rows="5">A,40
+B,65
+C,30
+D,80</textarea>
+  <div id="p7ChartPreview" style="max-width:720px"></div>
+  <div class="rowbtns">
+    <button class="btn" type="button" id="p7ChartInsert" data-i="insertDesign"></button>
+    <button class="btn2" type="button" id="p7ChartPng" data-i="exportPng"></button>
+    <button class="btnGhost" type="button" id="p7ChartSvg">SVG</button>
+  </div>
+
+  <h2 class="sec">🖥️ <span data-i="presentation"></span></h2>
+  <p class="note" data-i="presentNote"></p>
+  <div class="rowbtns">
+    <button class="btn" type="button" id="p7PresentOpen" data-i="present"></button>
+    <button class="btn2" type="button" id="p7AudienceBtn" data-i="audienceLink"></button>
+  </div>
+  <input type="text" id="p7AudienceOut" readonly>
+
+  <h2 class="sec">📱 <span data-i="mockups"></span></h2>
+  <div class="edgrid"><div><label data-i="mockupKind"></label><select id="p7MockKind">
+    <option value="phone">phone</option><option value="laptop">laptop</option>
+    <option value="tshirt">t-shirt</option><option value="mug">mug</option>
+    <option value="book">book</option><option value="card">business card</option></select></div></div>
+  <div id="p7MockPreview" style="max-width:520px"></div>
+  <div class="rowbtns">
+    <button class="btn2" type="button" id="p7MockRefresh" data-i="refresh"></button>
+    <button class="btn" type="button" id="p7MockExport" data-i="exportPng"></button>
+  </div>
+
+  <h2 class="sec">🖼️ <span data-i="mediaLibrary"></span></h2>
+  <p class="note" data-i="mediaNote"></p>
+  <input class="search" type="search" id="p7MediaSearch">
+  <div class="tplgrid" id="p7MediaGrid"></div>
+  <div class="rowbtns"><button class="btn2" type="button" id="p7MediaMore" data-i="loadMore"></button></div>
+
+  <h2 class="sec">✨ <span data-i="imageEffects"></span></h2>
+  <p class="note" data-i="effectsNote"></p>
+  <div class="rowbtns">
+    <button class="btn2" type="button" data-p7effect="duotone">duotone</button>
+    <button class="btn2" type="button" data-p7effect="pixelate">pixelate</button>
+    <button class="btn2" type="button" data-p7effect="halftone">halftone</button>
+    <button class="btn2" type="button" data-p7effect="sketch">sketch</button>
+    <button class="btn2" type="button" data-p7effect="vignette">vignette</button>
+    <button class="btn2" type="button" data-p7effect="grain">grain</button>
+    <button class="btn2" type="button" data-p7effect="sharpen">sharpen</button>
+    <button class="btn2" type="button" data-p7effect="blur">blur</button>
+    <button class="btn2" type="button" data-p7effect="bgblur">background blur</button>
+    <button class="btn2" type="button" data-p7effect="eraser">magic eraser ≈</button>
+  </div>
+  <p class="note" data-i="phase7Note"></p>
+</section>
+<div id="p7Present" style="display:none;position:fixed;inset:0;background:#111827;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px">
+  <canvas id="p7PresCanvas" style="max-width:100%;max-height:72vh;border-radius:12px;background:#fff"></canvas>
+  <div style="color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+    <button class="btn2" type="button" id="p7PresPrev">◀</button>
+    <span id="p7PresCount"></span><span>⏱ <span id="p7PresTimer">0:00</span></span>
+    <button class="btn2" type="button" id="p7PresNext">▶</button>
+    <button class="btnGhost" type="button" id="p7PresClose">✕</button>
+  </div>
+  <textarea id="p7PresNotes" rows="2" style="width:min(720px,95%);border-radius:10px" placeholder="Presenter notes"></textarea>
+</div>
 </main>
 <footer><span data-i="footer"></span><br><span data-i="prohibited"></span></footer>
 </div>
@@ -613,6 +749,8 @@ Object.assign(DICT.en,{"market": "Market", "marketplace": "Creator marketplace",
 Object.assign(DICT.ar,{"market": "السوق", "marketplace": "سوق المبدعين", "marketNote": "حزم قوالب وخدمات تصميم أصلية من مبدعي Pi. كل إعلان يمر بالمراجعة قبل ظهوره. يحصل المبدع على 80% من كل بيع تُسجل في دفتره كدفعة يدوية معلقة، وتحتفظ Nuqta بـ20%. لا توجد دفعات تلقائية.", "publishListing": "انشر التصميم الحالي", "listingTitle": "عنوان الإعلان", "listingDesc": "الوصف", "listingPrice": "السعر بـ Pi", "licenseTerms": "شروط الترخيص", "kind": "النوع", "templatePack": "حزمة قوالب", "designService": "خدمة تصميم", "pendingModeration": "بانتظار المراجعة", "approved": "معتمد", "rejected": "مرفوض", "buyNow": "اشترِ بـ Pi", "owned": "مملوك", "downloadCopy": "افتح نسختي", "seller": "البائع", "follow": "تابع", "following": "تتابعه", "wishlist": "المفضلة", "reviews": "التقييمات", "verifiedReview": "تقييم شراء موثق", "writeReview": "اكتب تقييمًا", "rating": "التقييم", "report": "إبلاغ", "reportReason": "لماذا تبلغ عن هذا الإعلان؟", "sales": "المبيعات", "earnings": "الأرباح", "pendingPayout": "دفعة يدوية معلقة", "creatorShare": "حصتك 80%", "platformShare": "حصة المنصة 20%", "myListings": "إعلاناتي", "myPurchases": "مشترياتي", "sellerProfile": "ملف البائع", "bio": "نبذة", "specialty": "التخصص", "saveProfile": "احفظ الملف", "premiumPlans": "خطط Premium", "planMonthly": "شهري · 10 π · 30 يومًا", "planQuarterly": "ربع سنوي · 25 π · 90 يومًا", "planYearly": "سنوي · 80 π · 365 يومًا", "noAutoRenew": "دفعة Pi واحدة. لا تجديد تلقائي؛ اشترِ مجددًا للتمديد.", "premiumUntil": "Premium حتى", "notifications": "الإشعارات", "markRead": "علّم الكل كمقروء", "noNotifications": "لا إشعارات بعد.", "referral": "الإحالة", "referralNote": "شارك رمزك. عندما يشتري صديق أحلته Premium تحصل على 50 نقطة شكر ويحصل هو على 20. النقاط بلا قيمة نقدية أو Pi ولا يمكن سحبها.", "yourCode": "رمزك", "enterCode": "أدخل رمز إحالة", "applyCode": "طبّق الرمز", "referralPoints": "نقاط الإحالة", "moderationQueue": "قائمة المراجعة", "approve": "اعتمد", "reject": "ارفض", "analytics": "تحليلات الإدارة", "sortNew": "الأحدث", "sortPriceLow": "السعر: من الأقل", "sortPriceHigh": "السعر: من الأعلى", "sortRating": "الأعلى تقييمًا", "sortSales": "الأكثر مبيعًا", "allCategories": "كل الفئات", "searchMarket": "ابحث في السوق", "noListings": "لا إعلانات معتمدة بعد. كن أول مبدع.", "signInMarket": "سجّل دخولك بـ Pi للنشر والشراء والتقييم ورؤية الإشعارات.", "payoutManualNote": "الدفعات يدوية ومعلقة حتى تدفع Nuqta للمبدع خارج الدفعات التلقائية داخل التطبيق. الدفتر يسجل المستحق.", "license": "الترخيص", "viewSeller": "عرض البائع", "close": "إغلاق", "phase5Note": "المرحلة 5: سوق مبدعين مع مراجعة وتقييمات موثقة وخطط Premium وإشعارات وإحالات وتحليلات إدارة."});
 Object.assign(DICT.en,{"installApp": "Install app", "installNote": "Install Nuqta for offline shell, lessons and drafts. Pi sign-in and payments still need Pi Browser and a connection.", "installIos": "On iPhone: Share → Add to Home Screen.", "updateReady": "A new version is ready.", "reloadNow": "Reload now", "learn": "Learn", "guidedTour": "Guided tour", "tourNext": "Next", "tourBack": "Back", "tourSkip": "Skip tour", "tourDone": "Finish", "startTour": "Start guided tour", "lessons": "Lessons", "markDone": "Mark done", "progress": "Progress", "lessonOpen": "Open", "helpCenter": "Help center", "faqSearch": "Search help (English or Arabic)", "curatedPacks": "Curated packs", "packsNote": "24 coordinated packs by niche. Each pack applies six editable pages at once: cover, offer, prices, story, reviews and contact. Premium packs are included with Premium.", "packPages": "pages", "applyPack": "Apply all pages", "previewPack": "Preview pages", "premiumPack": "Premium pack", "freePack": "Free pack", "recommended": "Recommended for you", "recoNote": "Based on your favorites and recent templates on this device, plus real marketplace ratings and sales. No fake popularity.", "whyReco": "Why", "recoFavCat": "You favorite this category", "recoNiche": "Matches your niche", "recoRecent": "Similar to a recent template", "recoDemand": "High-demand category", "recoTopRated": "Top rated by verified buyers", "recoBestSelling": "Best selling", "coupons": "Coupons", "couponNote": "One use per account. The discount is verified on the server and applied to the Pi payment at checkout.", "couponCode": "Coupon code", "applyCoupon": "Apply coupon", "couponApplied": "Coupon applied", "couponRemove": "Remove", "campaigns": "Campaigns", "flashSale": "Flash sale", "saleEndsIn": "ends in", "createCoupon": "Create coupon (admin)", "couponType": "Type", "percent": "Percent %", "fixedPi": "Fixed Pi", "couponValue": "Value", "couponScope": "Applies to", "scopeAll": "Everything", "scopePremium": "Premium", "scopeMarketplace": "Marketplace", "scopeServices": "Services", "maxUses": "Max uses (0 = unlimited)", "validDays": "Valid days", "publicCampaign": "Public campaign", "deactivate": "Deactivate", "activeCoupons": "Coupons", "setFlashSale": "Flash sale (admin)", "salePrice": "Sale price Pi", "saleHours": "Sale hours", "clearSale": "Clear sale", "recentSearches": "Recent searches", "clearSearch": "Clear", "minRating": "Min rating", "performance": "Performance", "perfNote": "Batched grids, lazy sections and in-browser image compression keep Nuqta light on mobile. App size", "phase6Note": "Phase 6: installable offline app, guided tour and lessons, curated packs, recommendations, coupons and flash sales, smarter search, and more templates and elements."});
 Object.assign(DICT.ar,{"installApp": "تثبيت التطبيق", "installNote": "ثبّت Nuqta لواجهة ودروس ومسودات دون إنترنت. دخول Pi والدفع ما زالا يحتاجان متصفح Pi واتصالًا.", "installIos": "على آيفون: مشاركة ← إضافة إلى الشاشة الرئيسية.", "updateReady": "إصدار جديد جاهز.", "reloadNow": "أعد التحميل الآن", "learn": "تعلّم", "guidedTour": "جولة إرشادية", "tourNext": "التالي", "tourBack": "السابق", "tourSkip": "تخطي الجولة", "tourDone": "إنهاء", "startTour": "ابدأ الجولة الإرشادية", "lessons": "الدروس", "markDone": "علّم كمكتمل", "progress": "التقدم", "lessonOpen": "افتح", "helpCenter": "مركز المساعدة", "faqSearch": "ابحث في المساعدة (عربي أو إنجليزي)", "curatedPacks": "الحزم المنسقة", "packsNote": "24 حزمة متناسقة حسب المجال. كل حزمة تطبق ست صفحات قابلة للتعديل مرة واحدة: غلاف وعرض وأسعار وقصة وآراء وتواصل. الحزم المميزة مشمولة مع Premium.", "packPages": "صفحات", "applyPack": "طبّق كل الصفحات", "previewPack": "معاينة الصفحات", "premiumPack": "حزمة مميزة", "freePack": "حزمة مجانية", "recommended": "موصى به لك", "recoNote": "بناءً على مفضلتك وقوالبك الأخيرة على هذا الجهاز، إضافة إلى تقييمات ومبيعات السوق الحقيقية. دون شعبية مزيفة.", "whyReco": "لماذا", "recoFavCat": "تفضّل هذه الفئة", "recoNiche": "يطابق مجالك", "recoRecent": "مشابه لقالب حديث", "recoDemand": "فئة عالية الطلب", "recoTopRated": "الأعلى تقييمًا من مشترين موثقين", "recoBestSelling": "الأكثر مبيعًا", "coupons": "الكوبونات", "couponNote": "استخدام واحد لكل حساب. يُتحقق من الخصم على الخادم ويُطبق على دفعة Pi عند الدفع.", "couponCode": "رمز الكوبون", "applyCoupon": "طبّق الكوبون", "couponApplied": "طُبّق الكوبون", "couponRemove": "إزالة", "campaigns": "الحملات", "flashSale": "تخفيض سريع", "saleEndsIn": "ينتهي بعد", "createCoupon": "إنشاء كوبون (إدارة)", "couponType": "النوع", "percent": "نسبة ٪", "fixedPi": "مبلغ Pi ثابت", "couponValue": "القيمة", "couponScope": "ينطبق على", "scopeAll": "كل شيء", "scopePremium": "Premium", "scopeMarketplace": "السوق", "scopeServices": "الخدمات", "maxUses": "أقصى استخدام (0 = بلا حد)", "validDays": "أيام الصلاحية", "publicCampaign": "حملة عامة", "deactivate": "تعطيل", "activeCoupons": "الكوبونات", "setFlashSale": "تخفيض سريع (إدارة)", "salePrice": "سعر التخفيض Pi", "saleHours": "ساعات التخفيض", "clearSale": "إلغاء التخفيض", "recentSearches": "عمليات بحث حديثة", "clearSearch": "مسح", "minRating": "أدنى تقييم", "performance": "الأداء", "perfNote": "شبكات مجزأة وأقسام كسولة وضغط صور داخل المتصفح تبقي Nuqta خفيفًا على الجوال. حجم التطبيق", "phase6Note": "المرحلة 6: تطبيق قابل للتثبيت دون إنترنت، جولة إرشادية ودروس، حزم منسقة، توصيات، كوبونات وتخفيضات سريعة، بحث أذكى، وقوالب وعناصر أكثر."});
+Object.assign(DICT.en,{"collab": "Collaboration", "collabNote": "Near-real-time teamwork by polling every few seconds (not websocket): presence, cursors, selections, activity and version-checked saves with merge choices.", "createRoom": "Create room from current design", "saveToRoom": "Save to room", "onlineNow": "Online now", "conflictTitle": "Someone saved a newer version", "conflictNote": "Your local edits conflict with the room version by", "keepMine": "Keep mine", "takeTheirs": "Take theirs", "mergePages": "Merge pages", "role": "Role", "comment": "Comment", "myRooms": "My rooms", "openRoom": "Open room", "noRooms": "No collaboration room yet. Create one from the current design.", "activity": "Activity", "forms": "Forms & surveys", "formsNote": "Build a form, share its link, collect answers in Nuqta. Anonymous answers only if you allow them; otherwise Pi sign-in is required.", "formTitle": "Form title", "description": "Description", "fieldLabel": "Field label", "fieldType": "Field type", "fieldOptions": "Options (comma separated)", "required": "Required", "allowAnonymous": "Allow anonymous answers", "addField": "Add field", "createForm": "Create form", "myForms": "My forms", "noForms": "No forms yet.", "closeForm": "Close form", "responses": "responses", "date": "Date", "anonNote": "You may answer anonymously. Answers are stored for the form owner only.", "piRequiredNote": "Pi sign-in is required; your Pi username is stored with your answer for the form owner.", "formClosed": "This form is closed.", "submitForm": "Submit", "formThanks": "Thank you, your answer was saved.", "emailBuilder": "Email builder", "emailNote": "Responsive email sections with inline CSS. Export HTML and send it with your own email tool; Nuqta does not send email.", "subject": "Subject", "preheader": "Preheader", "bodyText": "Body text", "spamWords": "Possible spam words", "spamOk": "No common spam words found", "infographic": "Infographic studio", "chartType": "Chart type", "chartData": "Data (label,value per line)", "presentation": "Presentation mode", "presentNote": "Fullscreen slideshow of your design pages with presenter notes, timer and an audience view link.", "present": "Present", "audienceLink": "Audience link", "mockups": "Mockup studio", "mockupKind": "Mockup", "mediaLibrary": "Media library", "mediaNote": "60 original generated scenes by niche. Tap to insert as an editable image.", "imageEffects": "Image effects", "effectsNote": "Select an image in the editor first. Effects run on your device; magic eraser is an approximate nearby-pixel fill, not AI.", "phase7Note": "Phase 7: polling collaboration, forms, email builder, infographics, presentation, mockups, media scenes, image effects, and more templates.", "selectImage": "Select an image element in the editor first", "collabUpdated": "Room updated by a teammate", "studio7": "Studio tools"});
+Object.assign(DICT.ar,{"collab": "التعاون", "collabNote": "عمل جماعي شبه لحظي بالاستطلاع كل بضع ثوانٍ (ليس websocket): الحضور والمؤشرات والتحديدات والنشاط وحفظ موثق بالإصدار مع خيارات دمج.", "createRoom": "إنشاء غرفة من التصميم الحالي", "saveToRoom": "حفظ في الغرفة", "onlineNow": "المتصلون الآن", "conflictTitle": "حفظ شخص إصدارًا أحدث", "conflictNote": "تتعارض تعديلاتك المحلية مع إصدار الغرفة من", "keepMine": "الاحتفاظ بنسختي", "takeTheirs": "أخذ نسختهم", "mergePages": "دمج الصفحات", "role": "الدور", "comment": "تعليق", "myRooms": "غرفي", "openRoom": "فتح الغرفة", "noRooms": "لا توجد غرفة تعاون بعد. أنشئ واحدة من التصميم الحالي.", "activity": "النشاط", "forms": "النماذج والاستبيانات", "formsNote": "ابنِ نموذجًا وشارك رابطه واجمع الإجابات في Nuqta. الإجابات المجهولة فقط إذا سمحت بها؛ وإلا يلزم دخول Pi.", "formTitle": "عنوان النموذج", "description": "الوصف", "fieldLabel": "اسم الحقل", "fieldType": "نوع الحقل", "fieldOptions": "الخيارات (مفصولة بفواصل)", "required": "مطلوب", "allowAnonymous": "السماح بإجابات مجهولة", "addField": "إضافة حقل", "createForm": "إنشاء النموذج", "myForms": "نماذجي", "noForms": "لا توجد نماذج بعد.", "closeForm": "إغلاق النموذج", "responses": "إجابة", "date": "التاريخ", "anonNote": "يمكنك الإجابة دون اسم. تُحفظ الإجابات لمالك النموذج فقط.", "piRequiredNote": "يلزم دخول Pi؛ ويُحفظ اسمك في Pi مع إجابتك لمالك النموذج.", "formClosed": "هذا النموذج مغلق.", "submitForm": "إرسال", "formThanks": "شكرًا، حُفظت إجابتك.", "emailBuilder": "منشئ البريد", "emailNote": "أقسام بريد متجاوبة مع CSS مضمّن. صدّر HTML وأرسله بأداة بريدك؛ Nuqta لا يرسل البريد.", "subject": "الموضوع", "preheader": "النص التمهيدي", "bodyText": "نص الرسالة", "spamWords": "كلمات مزعجة محتملة", "spamOk": "لم تُوجد كلمات مزعجة شائعة", "infographic": "استوديو الإنفوجرافيك", "chartType": "نوع الرسم", "chartData": "البيانات (الاسم،القيمة في كل سطر)", "presentation": "وضع العرض", "presentNote": "عرض ملء الشاشة لصفحات تصميمك مع ملاحظات مقدم ومؤقت ورابط مشاهدة للجمهور.", "present": "عرض", "audienceLink": "رابط الجمهور", "mockups": "استوديو الموك أب", "mockupKind": "الموك أب", "mediaLibrary": "مكتبة الوسائط", "mediaNote": "60 مشهدًا أصليًا مولّدًا حسب المجال. اضغط للإدراج كصورة قابلة للتعديل.", "imageEffects": "تأثيرات الصور", "effectsNote": "اختر صورة في المحرر أولًا. التأثيرات تعمل على جهازك؛ والممحاة السحرية تعبئة تقريبية من البكسلات القريبة وليست ذكاءً اصطناعيًا.", "phase7Note": "المرحلة 7: تعاون بالاستطلاع، نماذج، منشئ بريد، إنفوجرافيك، عرض، موك أب، مشاهد وسائط، تأثيرات صور، وقوالب أكثر.", "selectImage": "اختر عنصر صورة في المحرر أولًا", "collabUpdated": "حدّث زميل الغرفة", "studio7": "أدوات الاستوديو"});
 Object.keys(DICT).forEach(l=>{Object.keys(DICT.en).forEach(k=>{if(!(k in DICT[l]))DICT[l][k]=DICT.en[k]})});
 const SERVICES=[
 {id:"translation",emo:"🌍",cat:"translation",price:10,del:"24h",name:{en:"Short Translation",ar:"ترجمة قصيرة",fr:"Traduction courte",es:"Traducción corta"},desc:{en:"Up to 300 words, human-checked, natural tone.",ar:"حتى 300 كلمة، مراجعة بشرية وأسلوب طبيعي.",fr:"Jusqu'à 300 mots, relu par un humain, ton naturel.",es:"Hasta 300 palabras, revisión humana, tono natural."}},
@@ -3966,6 +4104,559 @@ function initPhase6(){
 document.addEventListener("DOMContentLoaded",initPhase6);
 
 document.addEventListener("DOMContentLoaded",init);
+/* ===== Phase 7: collaboration (polling), forms, email, infographics,
+   presentation, mockups, media scenes, image effects, library growth ===== */
+const P7={room:null,version:0,dirty:false,timer:null,cursor:null,conflict:null,
+ formFields:[],formToken:"",formStarted:0,present:{page:0,timer:null,secs:0},
+ chart:{type:"bar",data:[["A",40],["B",65],["C",30],["D",80]],color:"#0e7c7b",color2:"#ffb703"},
+ mediaLimit:24};
+function p7Esc(s){return esc(s)}
+function p7Download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function p7Auth(){if(!accessToken){const a=await piAuth();if(!a)return false}return true}
+/* library growth: +127 templates (8th layout), +40 elements */
+(function(){
+ const prev=edTemplates;
+ edTemplates=function(){const out=prev();
+  DESIGN.forEach((x,i)=>{out.push({id:x.id+"-t7",cat:x.cat,
+   niche:x.niches[(i+1)%x.niches.length],niches:x.niches,
+   style:x.styles[(i+2)%x.styles.length],format:x.formats[(i+1)%x.formats.length],
+   pal:(x.pal+49)%PALS.length,layout:7,premium:(i+7)%3===0,
+   name:loc(x.name)+" · 8",icon:x.icon,base:x})});
+  return out};
+ const glyphs=[["wave","M5 60 Q25 30 45 60 T85 60 L85 75 Q65 45 45 75 T5 75 Z"],
+  ["mountain","M5 85 L38 30 L55 58 L68 40 L95 85 Z"],
+  ["sunrise","M20 78 a30 30 0 0 1 60 0 Z M5 85 h90 v8 H5 Z"],
+  ["leaf2","M85 15 C40 20 18 45 15 85 C55 82 82 58 85 15 Z"],
+  ["drop","M50 8 C65 35 80 52 80 68 a30 30 0 1 1 -60 0 C20 52 35 35 50 8 Z"],
+  ["bolt2","M55 5 L20 55 h24 L38 95 L82 40 H56 Z"],
+  ["chat","M12 18 h76 v52 H45 L25 90 V70 H12 Z"],
+  ["pin2","M50 95 C30 70 18 55 18 38 a32 32 0 1 1 64 0 C82 55 70 70 50 95 Z"],
+  ["gift2","M15 42 h70 v50 H15 Z M10 28 h80 v16 H10 Z M45 28 h10 v64 H45 Z"],
+  ["crown2","M10 78 L18 32 L40 55 L50 25 L62 55 L84 32 L90 78 Z"]];
+ glyphs.forEach((g,i)=>{["fill","outline"].forEach((st,j)=>
+  ED_ICONS.push({name:g[0],path:g[1],style:st,id:"icon-p7-"+i+"-"+j}))});
+ ED_STICKERS2.push("🪄","🧩","🎪","🛼","🧁","🍿","🎈","🪁","🧸","🎨");
+ for(let i=0;i<10;i++){const p=PALS[(i*7+5)%PALS.length];
+  ED_BG.push({type:i%2?"pattern":"gradient",c1:p[2],c2:p[1],name:"P7 "+(i+1)})}
+})();
+/* layout 7 handled by wrapping edLayoutElements */
+(function(){const prev=edLayoutElements;
+ edLayoutElements=function(tpl,headline,sub,cta){
+  if(tpl.layout!==7)return prev(tpl,headline,sub,cta);
+  const [a,b,c]=PALS[tpl.pal%PALS.length],W=edProject.w,H=edProject.h;
+  edPage().bg={type:"gradient",c1:a,c2:b};
+  return [edEl("shape",{shape:"frame-arch",x:W*.06,y:H*.05,w:W*.88,h:H*.90,fill:c,opacity:.95}),
+   edEl("sticker",{text:tpl.icon,x:W*.42,y:H*.10,w:W*.16,h:W*.16,size:W*.13}),
+   edEl("text",{text:headline,x:W*.12,y:H*.32,w:W*.76,h:H*.24,size:Math.max(42,W*.07),bold:true,color:"#24313a"}),
+   edEl("shape",{shape:"divider",variant:"div-wave",x:W*.30,y:H*.58,w:W*.40,h:36,fill:a}),
+   edEl("text",{text:sub,x:W*.16,y:H*.64,w:W*.68,h:H*.13,size:Math.max(24,W*.03),color:"#40525c"}),
+   edEl("shape",{shape:"badge",x:W*.33,y:H*.80,w:W*.34,h:74,fill:a}),
+   edEl("text",{text:cta,x:W*.35,y:H*.80+16,w:W*.30,h:42,size:30,bold:true,color:"#ffffff"})];
+ }})();
+/* track local edits for collab conflict detection */
+(function(){const prev=edChanged;
+ edChanged=function(save){P7.dirty=true;return prev(save)}})();
+/* ---------- collaboration (polling, not websocket) ---------- */
+async function p7RoomsLoad(){
+ const box=$("#p7Rooms");if(!box)return;
+ if(!accessToken){box.innerHTML=`<p class="note">${t("signInFirst")}</p>`;return}
+ try{const d=await apiAuth("/api/collab");
+  box.innerHTML=(d.rooms||[]).map(r=>`<div class="note"><b>${p7Esc(r.name)}</b>
+   · ${p7Esc(r.role)} · v${fmtN(r.version)} · 🟢 ${fmtN(r.online)}<br>
+   <small>@${p7Esc(r.updatedBy||"")} · ${p7Esc(String(r.updatedAt||"").slice(0,16).replace("T"," "))}</small>
+   <div class="rowbtns"><button class="btn2" type="button" data-p7room="${r.id}">${t("openRoom")}</button></div></div>`).join("")
+   ||`<p class="note">${t("noRooms")}</p>`;
+  $$("[data-p7room]").forEach(b=>b.onclick=()=>p7RoomOpen(b.dataset.p7room));
+ }catch(e){box.innerHTML=`<p class="note">${t("error")}</p>`}
+}
+async function p7RoomCreate(){
+ if(!await p7Auth())return;
+ try{const d=await apiAuth("/api/collab",{method:"POST",body:JSON.stringify(
+   {action:"create",name:edProject.name||"Nuqta design",project:edProject})});
+  p7RoomApply(d);toast(t("success"));p7RoomsLoad();
+ }catch(e){toast(t("error"))}
+}
+async function p7RoomOpen(id){
+ if(!await p7Auth())return;
+ try{const d=await apiAuth("/api/collab?roomId="+encodeURIComponent(id));
+  p7RoomApply(d);show("editor");toast(t("success"));
+ }catch(e){toast(t("error"))}
+}
+function p7RoomApply(d){
+ P7.room=d;P7.version=d.version;P7.dirty=false;P7.conflict=null;
+ if(d.project){edProject=d.project;edSel=null;edChanged(false);
+  if(typeof edSyncControls==="function")edSyncControls()}
+ p7PresenceRender(d);p7ActivityRender(d);
+ clearInterval(P7.timer);
+ P7.timer=setInterval(p7Heartbeat,4000);p7Heartbeat();
+}
+function p7PresenceRender(d){
+ const box=$("#p7Presence");if(!box)return;
+ const list=(d&&d.presence)||[];
+ box.innerHTML=`<b>${t("onlineNow")} (${fmtN(list.length)}):</b> `+list.map(p=>
+  `<span class="badge" style="background:${p7Esc(p.color)};color:#fff">@${p7Esc(p.username)} · ${t("pages")} ${fmtN((p.page||0)+1)}${p.sel?" · ✏️":""}</span>`).join(" ");
+ /* cursor dots over editor canvas */
+ let layer=$("#p7Cursors");
+ const wrap=document.querySelector(".edwrap");
+ if(wrap&&!layer){layer=document.createElement("div");layer.id="p7Cursors";
+  layer.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden";
+  wrap.style.position="relative";wrap.appendChild(layer)}
+ if(layer)layer.innerHTML=list.filter(p=>p.cursor&&p.username!==username).map(p=>
+  `<span title="@${p7Esc(p.username)}" style="position:absolute;left:${(p.cursor.x*100).toFixed(1)}%;top:${(p.cursor.y*100).toFixed(1)}%;width:16px;height:16px;border-radius:50% 50% 50% 0;background:${p7Esc(p.color)};border:2px solid #fff;transform:rotate(-45deg)"></span>`).join("");
+}
+function p7ActivityRender(d){
+ const box=$("#p7Activity");if(!box)return;
+ box.innerHTML=((d&&d.activity)||[]).map(a=>`<div class="note"><b>@${p7Esc(a.user)}</b>
+  ${p7Esc(a.kind)} ${p7Esc(a.detail||"")}<br><small>${p7Esc(String(a.at||"").slice(0,16).replace("T"," "))}</small></div>`).join("");
+}
+async function p7Heartbeat(){
+ if(!P7.room||!accessToken)return;
+ try{const d=await apiAuth("/api/collab",{method:"POST",body:JSON.stringify(
+   {action:"heartbeat",roomId:P7.room.id,page:edProject?edProject.page:0,
+    sel:edSel||"",cursor:P7.cursor,sinceVersion:P7.version})});
+  const newer=d.version>P7.version;
+  P7.room=d;p7PresenceRender(d);p7ActivityRender(d);
+  if(newer&&d.project){
+   if(!P7.dirty){P7.version=d.version;edProject=d.project;edSel=null;edChanged(false);
+    P7.dirty=false;toast(t("collabUpdated"))}
+   else p7ConflictShow({version:d.version,project:d.project,updatedBy:d.updatedBy});
+  }
+ }catch(e){}
+}
+function p7ConflictShow(c){
+ P7.conflict=c;const box=$("#p7Conflict");if(!box)return;
+ box.style.display="";
+ box.innerHTML=`<p><b>⚠️ ${t("conflictTitle")}</b><br>${t("conflictNote")} @${p7Esc(c.updatedBy||"")} · v${fmtN(c.version)}</p>
+  <div class="rowbtns">
+   <button class="btn" type="button" id="p7KeepMine">${t("keepMine")}</button>
+   <button class="btn2" type="button" id="p7TakeTheirs">${t("takeTheirs")}</button>
+   <button class="btnGhost" type="button" id="p7Merge">${t("mergePages")}</button></div>`;
+ $("#p7KeepMine").onclick=()=>p7RoomSave(true);
+ $("#p7TakeTheirs").onclick=()=>{edProject=P7.conflict.project;P7.version=P7.conflict.version;
+  P7.dirty=false;P7.conflict=null;box.style.display="none";edSel=null;edChanged(false);P7.dirty=false};
+ $("#p7Merge").onclick=()=>{
+  const mine=edProject.pages,theirs=P7.conflict.project.pages||[];
+  edProject.pages=mine.concat(theirs);edProject.page=0;
+  P7.conflict=null;box.style.display="none";edChanged(false);p7RoomSave(true)};
+}
+async function p7RoomSave(force){
+ if(!P7.room){toast(t("noRooms"));return}
+ if(!await p7Auth())return;
+ try{const d=await apiAuth("/api/collab",{method:"POST",body:JSON.stringify(
+   {action:"save",roomId:P7.room.id,baseVersion:P7.version,force:!!force,project:edProject})});
+  P7.version=d.version;P7.room=d;P7.dirty=false;P7.conflict=null;
+  const box=$("#p7Conflict");if(box)box.style.display="none";
+  p7PresenceRender(d);p7ActivityRender(d);toast(t("success"));
+ }catch(e){
+  /* apiAuth throws on 409; refetch server copy to offer merge choices */
+  try{const d=await apiAuth("/api/collab?roomId="+encodeURIComponent(P7.room.id));
+   p7ConflictShow({version:d.version,project:d.project,updatedBy:d.updatedBy});
+  }catch(e2){toast(t("error"))}
+ }
+}
+async function p7Invite(){
+ if(!P7.room){toast(t("noRooms"));return}
+ const name=($("#p7InviteName").value||"").trim();
+ if(!name)return;
+ try{const d=await apiAuth("/api/collab",{method:"POST",body:JSON.stringify(
+   {action:"invite",roomId:P7.room.id,username:name,role:$("#p7InviteRole").value})});
+  P7.room=d;p7ActivityRender(d);toast(t("success"));
+ }catch(e){toast(t("error"))}
+}
+async function p7Comment(){
+ if(!P7.room)return;const text=($("#p7CommentText").value||"").trim();if(!text)return;
+ try{const d=await apiAuth("/api/collab",{method:"POST",body:JSON.stringify(
+   {action:"comment",roomId:P7.room.id,text})});
+  $("#p7CommentText").value="";p7ActivityRender(d);
+ }catch(e){toast(t("error"))}
+}
+/* ---------- forms & surveys ---------- */
+function p7FieldAdd(){
+ const label=($("#p7FieldLabel").value||"").trim();if(!label)return;
+ const type=$("#p7FieldType").value;
+ const options=type==="choice"?($("#p7FieldOptions").value||"").split(",").map(s=>s.trim()).filter(Boolean):[];
+ if(type==="choice"&&options.length<2){toast(t("error"));return}
+ P7.formFields.push({label,type,options,required:$("#p7FieldReq").checked});
+ $("#p7FieldLabel").value="";p7FieldsRender();
+}
+function p7FieldsRender(){
+ $("#p7Fields").innerHTML=P7.formFields.map((f,i)=>`<div class="note"><b>${fmtN(i+1)}. ${p7Esc(f.label)}</b>
+  · ${p7Esc(f.type)}${f.required?" *":""}${f.options.length?" · "+p7Esc(f.options.join(" / ")):""}
+  <button class="btnGhost" type="button" data-p7fdel="${i}">✕</button></div>`).join("");
+ $$("[data-p7fdel]").forEach(b=>b.onclick=()=>{P7.formFields.splice(+b.dataset.p7fdel,1);p7FieldsRender()});
+}
+async function p7FormCreate(){
+ if(!await p7Auth())return;
+ const title=($("#p7FormTitle").value||"").trim();
+ if(!title||!P7.formFields.length){toast(t("error"));return}
+ try{const d=await apiAuth("/api/forms",{method:"POST",body:JSON.stringify(
+   {action:"create",title,description:$("#p7FormDesc").value||"",
+    fields:P7.formFields,allowAnonymous:$("#p7FormAnon").checked})});
+  const link=location.origin+location.pathname+"?form="+encodeURIComponent(d.token);
+  $("#p7FormLink").value=link;copyText(link);toast(t("success"));p7FormsLoad();
+ }catch(e){toast(t("error"))}
+}
+async function p7FormsLoad(){
+ const box=$("#p7MyForms");if(!box)return;
+ if(!accessToken){box.innerHTML=`<p class="note">${t("signInFirst")}</p>`;return}
+ try{const d=await apiAuth("/api/forms");
+  box.innerHTML=(d.forms||[]).map(f=>`<div class="note"><b>${p7Esc(f.title)}</b>
+   · ${fmtN(f.responses)} ${t("responses")}${f.closed?" · 🔒":""}${f.allowAnonymous?" · 👤":" · π"}
+   <div class="rowbtns">
+    <button class="btn2" type="button" data-p7results="${f.id}">${t("results")}</button>
+    <button class="btnGhost" type="button" data-p7close="${f.id}">${t("closeForm")}</button>
+    <button class="btnGhost" type="button" data-p7fdelete="${f.id}">${t("deleteEl")}</button></div></div>`).join("")
+   ||`<p class="note">${t("noForms")}</p>`;
+  $$("[data-p7results]").forEach(b=>b.onclick=()=>p7Results(b.dataset.p7results));
+  $$("[data-p7close]").forEach(b=>b.onclick=async()=>{await apiAuth("/api/forms",
+   {method:"POST",body:JSON.stringify({action:"close",id:b.dataset.p7close})});p7FormsLoad()});
+  $$("[data-p7fdelete]").forEach(b=>b.onclick=async()=>{await apiAuth("/api/forms",
+   {method:"POST",body:JSON.stringify({action:"delete",id:b.dataset.p7fdelete})});p7FormsLoad()});
+ }catch(e){box.innerHTML=`<p class="note">${t("error")}</p>`}
+}
+async function p7Results(id){
+ try{const d=await apiAuth("/api/forms?results="+encodeURIComponent(id));
+  const fields=d.form.fields,resps=d.responses||[];
+  let html=`<h3>${p7Esc(d.form.title)} · ${fmtN(resps.length)} ${t("responses")}</h3>`;
+  fields.forEach(f=>{
+   if(f.type==="choice"||f.type==="rating"){
+    const counts={};resps.forEach(r=>{const v=r.answers[f.id];if(v!==""&&v!=null)counts[v]=(counts[v]||0)+1});
+    const max=Math.max(1,...Object.values(counts));
+    html+=`<p><b>${p7Esc(f.label)}</b></p>`+Object.entries(counts).map(([k,v])=>
+     `<div class="note">${p7Esc(k)} <span style="display:inline-block;height:14px;background:#0e7c7b;border-radius:7px;width:${Math.round(v/max*160)}px"></span> ${fmtN(v)}</div>`).join("");
+    if(f.type==="rating"){const vals=resps.map(r=>+r.answers[f.id]).filter(v=>v>=1);
+     if(vals.length)html+=`<p class="note">★ ${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)} / 5</p>`}
+   }else{
+    html+=`<p><b>${p7Esc(f.label)}</b></p>`+resps.map(r=>r.answers[f.id]
+     ?`<div class="note">${p7Esc(r.answers[f.id])} <small>${r.anonymous?"👤":"@"+p7Esc(r.username)}</small></div>`:"").join("");
+   }});
+  html+=`<div class="rowbtns"><button class="btn2" type="button" id="p7Csv">${t("exportCsv")}</button></div>`;
+  $("#p7Results").innerHTML=html;
+  $("#p7Csv").onclick=()=>{
+   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+   const rows=[[t("date"),"username",...fields.map(f=>f.label)].map(q).join(",")]
+    .concat(resps.map(r=>[r.at,r.username||"anonymous",...fields.map(f=>r.answers[f.id])].map(q).join(",")));
+   p7Download("nuqta-form-results.csv",rows.join("\n"),"text/csv")};
+ }catch(e){toast(t("error"))}
+}
+async function p7FormPublic(token){
+ P7.formToken=token;P7.formStarted=Date.now();
+ try{const r=await fetch("/api/forms?token="+encodeURIComponent(token));
+  if(!r.ok)throw new Error("bad");const f=await r.json();
+  show("p7");
+  $("#p7PublicForm").innerHTML=`<h3>${p7Esc(f.title)}</h3>
+   <p class="note">${p7Esc(f.description||"")}<br>${f.allowAnonymous?t("anonNote"):t("piRequiredNote")}</p>
+   ${f.closed?`<p class="note">🔒 ${t("formClosed")}</p>`:""}
+   <input type="text" id="p7Hp" style="display:none" tabindex="-1" autocomplete="off">
+   ${f.fields.map(fl=>`<div><label>${p7Esc(fl.label)}${fl.required?" *":""}</label>${
+    fl.type==="choice"?`<select id="p7a-${fl.id}"><option value=""></option>${fl.options.map(o=>`<option>${p7Esc(o)}</option>`).join("")}</select>`
+    :fl.type==="rating"?`<select id="p7a-${fl.id}"><option value=""></option>${[1,2,3,4,5].map(n=>`<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select>`
+    :fl.type==="date"?`<input type="date" id="p7a-${fl.id}">`
+    :`<input type="text" id="p7a-${fl.id}" maxlength="1000">`}</div>`).join("")}
+   <div class="rowbtns"><button class="btn" type="button" id="p7Submit">${t("submitForm")}</button></div>`;
+  $("#p7Submit").onclick=async()=>{
+   if(!f.allowAnonymous&&!await p7Auth())return;
+   const answers={};f.fields.forEach(fl=>{answers[fl.id]=$("#p7a-"+fl.id).value});
+   try{const d=await apiAuth("/api/forms",{method:"POST",body:JSON.stringify(
+     {action:"submit",token:P7.formToken,answers,hp:$("#p7Hp").value,startedAt:P7.formStarted})});
+    $("#p7PublicForm").innerHTML=`<p class="note">✅ ${t("formThanks")}</p>`;
+   }catch(e){toast(t("error"))}};
+ }catch(e){$("#p7PublicForm").innerHTML=`<p class="note">${t("error")}</p>`;show("p7")}
+}
+/* ---------- email builder ---------- */
+function p7EmailHtml(){
+ const title=$("#p7EmTitle").value||"Nuqta",body=$("#p7EmBody").value||"",
+  cta=$("#p7EmCta").value||"",color=$("#p7EmColor").value||"#0e7c7b",
+  pre=$("#p7EmPre").value||"";
+ return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${p7Esc(title)}</title></head>
+<body style="margin:0;background:#f4f1ea;font-family:Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden">${p7Esc(pre)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden" cellpadding="0" cellspacing="0">
+<tr><td style="background:${color};color:#ffffff;padding:28px;font-size:28px;font-weight:bold">${p7Esc(title)}</td></tr>
+<tr><td style="padding:28px;font-size:17px;line-height:1.7;color:#24313a">${p7Esc(body).replace(/\n/g,"<br>")}</td></tr>
+${cta?`<tr><td align="center" style="padding:0 28px 32px"><span style="display:inline-block;background:${color};color:#ffffff;padding:14px 30px;border-radius:999px;font-weight:bold">${p7Esc(cta)}</span></td></tr>`:""}
+<tr><td style="padding:18px 28px;background:#f4f1ea;color:#667;font-size:13px">Nuqta Service Desk</td></tr>
+</table></td></tr></table></body></html>`;
+}
+function p7EmailPreview(){
+ const frame=$("#p7EmFrame");if(!frame)return;
+ frame.srcdoc=p7EmailHtml();
+ frame.style.width=$("#p7EmDevice").value==="mobile"?"375px":"100%";
+ const text=(($("#p7EmSubject").value||"")+" "+($("#p7EmBody").value||"")).toLowerCase();
+ const spam=["free money","guaranteed","winner","act now","100% free","risk-free","cash bonus","limited time!!!","$$","earn fast"];
+ const hits=spam.filter(w=>text.includes(w));
+ $("#p7EmSpam").textContent=hits.length?t("spamWords")+": "+hits.join(", "):"✅ "+t("spamOk");
+}
+/* ---------- infographic studio ---------- */
+function p7ChartParse(){
+ const raw=$("#p7ChartData").value||"";
+ const rows=raw.split(/\n/).map(l=>l.split(/[,\t;]/).map(s=>s.trim())).filter(r=>r.length>=2);
+ const data=rows.map(r=>[r[0].slice(0,40),parseFloat(r[1])]).filter(r=>isFinite(r[1]));
+ if(data.length)P7.chart.data=data.slice(0,24);
+ P7.chart.type=$("#p7ChartType").value;
+ P7.chart.color=$("#p7ChartColor").value;P7.chart.color2=$("#p7ChartColor2").value;
+ p7ChartDraw();
+}
+function p7ChartSvg(w,h){
+ const {type,data,color,color2}=P7.chart;
+ const max=Math.max(1,...data.map(d=>Math.abs(d[1])));
+ const title=p7Esc($("#p7ChartTitle").value||"");
+ let body="";
+ if(type==="pie"||type==="donut"){
+  const total=data.reduce((a,d)=>a+Math.abs(d[1]),0)||1;let ang=-Math.PI/2;
+  const cols=[color,color2,"#ff7a59","#7c5cff","#2a9d8f","#4361ee","#ff5d8f","#e9c46a"];
+  body=data.map((d,i)=>{const a2=ang+Math.abs(d[1])/total*Math.PI*2;
+   const x1=w/2+Math.cos(ang)*h*.32,y1=h/2+Math.sin(ang)*h*.32;
+   const x2=w/2+Math.cos(a2)*h*.32,y2=h/2+Math.sin(a2)*h*.32;
+   const large=(a2-ang)>Math.PI?1:0;ang=a2;
+   return `<path d="M${w/2} ${h/2} L${x1.toFixed(1)} ${y1.toFixed(1)} A${h*.32} ${h*.32} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${cols[i%cols.length]}"><title>${p7Esc(d[0])}: ${d[1]}</title></path>`}).join("")
+   +(type==="donut"?`<circle cx="${w/2}" cy="${h/2}" r="${h*.17}" fill="#ffffff"/>`:"")
+   +data.map((d,i)=>`<text x="${w*.04}" y="${h*.12+i*26}" font-size="20" fill="#24313a">■ ${p7Esc(d[0])} ${d[1]}</text>`).join("");
+ }else if(type==="line"){
+  const pts=data.map((d,i)=>[w*.08+i*(w*.84/Math.max(1,data.length-1)),h*.82-Math.abs(d[1])/max*h*.58]);
+  body=`<polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="5"/>`
+   +pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${color2}"/><text x="${p[0]}" y="${h*.92}" font-size="19" text-anchor="middle" fill="#24313a">${p7Esc(data[i][0])}</text><text x="${p[0]}" y="${p[1]-16}" font-size="19" text-anchor="middle" fill="#24313a">${data[i][1]}</text>`).join("");
+ }else{
+  const bw=w*.84/data.length;
+  body=data.map((d,i)=>{const bh=Math.abs(d[1])/max*h*.58;
+   return `<rect x="${(w*.08+i*bw+bw*.15).toFixed(1)}" y="${(h*.82-bh).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="8" fill="${i%2?color2:color}"/><text x="${(w*.08+i*bw+bw/2).toFixed(1)}" y="${h*.92}" font-size="19" text-anchor="middle" fill="#24313a">${p7Esc(d[0])}</text><text x="${(w*.08+i*bw+bw/2).toFixed(1)}" y="${(h*.82-bh-10).toFixed(1)}" font-size="19" text-anchor="middle" fill="#24313a">${d[1]}</text>`}).join("");
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#ffffff"/><text x="${w/2}" y="44" font-size="34" font-weight="bold" text-anchor="middle" fill="#24313a">${title}</text>${body}</svg>`;
+}
+function p7ChartDraw(){$("#p7ChartPreview").innerHTML=p7ChartSvg(720,480).replace('width="720" height="480"','width="100%"')}
+function p7ChartInsert(){
+ const svg=p7ChartSvg(1080,720);
+ const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ edAdd(edEl("image",{src,x:edProject.w*.08,y:edProject.h*.18,w:edProject.w*.84,h:edProject.h*.56,fit:"contain"}));
+ show("editor");toast(t("success"));
+}
+/* ---------- presentation mode ---------- */
+function p7PresentOpen(){
+ P7.present.page=edProject.page||0;P7.present.secs=0;
+ $("#p7Present").style.display="flex";p7PresentRender();
+ const el=$("#p7Present");
+ if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+ clearInterval(P7.present.timer);
+ P7.present.timer=setInterval(()=>{P7.present.secs++;
+  $("#p7PresTimer").textContent=Math.floor(P7.present.secs/60)+":"+String(P7.present.secs%60).padStart(2,"0")},1000);
+}
+function p7PresentRender(){
+ const keep=edProject.page;edProject.page=P7.present.page;
+ const cv=$("#p7PresCanvas");cv.width=edProject.w;cv.height=edProject.h;
+ edRenderCanvas(cv.getContext("2d"),cv.width,cv.height,true);
+ edProject.page=keep;
+ $("#p7PresCount").textContent=(P7.present.page+1)+" / "+edProject.pages.length;
+ const notes=JSON.parse(localStorage.getItem("psd-pres-notes")||"{}");
+ $("#p7PresNotes").value=notes[edProject.id+":"+P7.present.page]||"";
+}
+function p7PresentMove(d){
+ P7.present.page=Math.min(edProject.pages.length-1,Math.max(0,P7.present.page+d));
+ p7PresentRender();
+}
+function p7PresentClose(){
+ $("#p7Present").style.display="none";clearInterval(P7.present.timer);
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+async function p7AudienceLink(){
+ if(!await p7Auth())return;
+ try{const d=await apiAuth("/api/share",{method:"POST",body:JSON.stringify(
+   {name:edProject.name||"Nuqta presentation",project:edProject,expiresDays:7})});
+  const link=location.origin+location.pathname+"?share="+encodeURIComponent(d.token);
+  $("#p7AudienceOut").value=link;copyText(link);toast(t("success"));
+ }catch(e){toast(t("error"))}
+}
+/* ---------- mockup studio (original SVG) ---------- */
+const P7_MOCKUPS=["phone","laptop","tshirt","mug","book","card"];
+function p7MockupSvg(kind,designUrl){
+ const img=designUrl?`<image href="${designUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/>`:"";
+ const clip=(id,x,y,w,h,rx)=>`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/></clipPath>`;
+ const place=(id,x,y,w,h)=>`<g clip-path="url(#${id})"><g transform="translate(${x} ${y})"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${img}</svg></g></g>`;
+ if(kind==="phone")return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",235,60,250,540,36)}<rect x="220" y="45" width="280" height="570" rx="48" fill="#24313a"/>${place("c",235,60,250,540)}<circle cx="360" cy="82" r="7" fill="#24313a"/></svg>`;
+ if(kind==="laptop")return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",110,140,500,320,10)}<rect x="95" y="125" width="530" height="350" rx="18" fill="#24313a"/>${place("c",110,140,500,320)}<path d="M70 500 h580 l35 55 H35 Z" fill="#9fb3bd"/></svg>`;
+ if(kind==="tshirt")return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",260,230,200,240,12)}<path d="M270 110 L150 160 L205 270 L245 245 V610 H475 V245 L515 270 L570 160 L450 110 Q360 165 270 110 Z" fill="#ffffff" stroke="#d8dee2" stroke-width="6"/>${place("c",260,230,200,240)}</svg>`;
+ if(kind==="mug")return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",205,215,270,270,16)}<path d="M475 260 q120 25 105 110 q-12 80 -105 85" fill="none" stroke="#ffffff" stroke-width="42"/><rect x="180" y="190" width="320" height="340" rx="28" fill="#ffffff" stroke="#d8dee2" stroke-width="6"/>${place("c",205,215,270,270)}</svg>`;
+ if(kind==="book")return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",215,95,300,500,8)}<rect x="200" y="80" width="330" height="530" rx="12" fill="#24313a"/>${place("c",215,95,300,500)}<rect x="200" y="80" width="26" height="530" fill="rgba(0,0,0,.25)"/></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720"><rect width="720" height="720" fill="#f4f1ea"/>${clip("c",110,215,500,290,18)}<g transform="rotate(-4 360 360)"><rect x="100" y="205" width="520" height="310" rx="22" fill="#ffffff" stroke="#d8dee2" stroke-width="5"/>${place("c",110,215,500,290)}</g></svg>`;
+}
+function p7DesignDataUrl(){
+ const c=document.createElement("canvas");c.width=edProject.w;c.height=edProject.h;
+ edRenderCanvas(c.getContext("2d"),c.width,c.height,true);
+ return c.toDataURL("image/png");
+}
+function p7MockupRender(){
+ const kind=$("#p7MockKind").value;
+ $("#p7MockPreview").innerHTML=p7MockupSvg(kind,p7DesignDataUrl()).replace('width="720" height="720"','width="100%"');
+}
+function p7MockupExport(){
+ const svg=p7MockupSvg($("#p7MockKind").value,p7DesignDataUrl());
+ const img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");c.width=1440;c.height=1440;
+  c.getContext("2d").drawImage(img,0,0,1440,1440);
+  const a=document.createElement("a");a.download="nuqta-mockup.png";
+  a.href=c.toDataURL("image/png");a.click();toast(t("success"))};
+ img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+/* ---------- media library: 60 original generated scenes ---------- */
+const P7_NICHES=["restaurant","salon","fitness","education","kids","wedding","ramadan","shop","travel","clinic","podcast","gaming"];
+const P7_MEDIA=[];
+(function(){const icons={restaurant:"🍽️",salon:"💄",fitness:"💪",education:"🎓",kids:"🧸",wedding:"💍",
+ ramadan:"🌙",shop:"🛍️",travel:"✈️",clinic:"🩺",podcast:"🎙️",gaming:"🎮"};
+ P7_NICHES.forEach((n,ni)=>{for(let v=0;v<5;v++){
+  const p=PALS[(ni*5+v*3)%PALS.length];
+  P7_MEDIA.push({id:"media-"+n+"-"+v,niche:n,icon:icons[n],pal:p,variant:v,
+   name:n+" scene "+(v+1)})}});
+})();
+function p7MediaSvg(m){
+ const [a,b,c]=m.pal;
+ const shapes=[
+  `<circle cx="540" cy="120" r="150" fill="${b}" opacity=".8"/><circle cx="120" cy="420" r="110" fill="${a}" opacity=".55"/>`,
+  `<path d="M0 380 Q180 260 360 380 T720 380 V540 H0 Z" fill="${a}" opacity=".75"/><circle cx="590" cy="110" r="70" fill="${b}"/>`,
+  `<rect x="470" y="-40" width="300" height="620" rx="150" fill="${b}" opacity=".65"/><rect x="-60" y="360" width="340" height="240" rx="120" fill="${a}" opacity=".5"/>`,
+  `<path d="M0 540 L240 180 L420 420 L540 250 L720 540 Z" fill="${a}" opacity=".7"/><circle cx="130" cy="110" r="55" fill="${b}"/>`,
+  `<circle cx="360" cy="270" r="190" fill="none" stroke="${b}" stroke-width="34" opacity=".8"/><circle cx="360" cy="270" r="120" fill="${a}" opacity=".35"/>`];
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><rect width="720" height="540" fill="url(#g)"/>${shapes[m.variant]}<text x="360" y="310" font-size="150" text-anchor="middle">${m.icon}</text></svg>`;
+}
+function p7MediaRender(){
+ const q=($("#p7MediaSearch").value||"").toLowerCase();
+ const list=P7_MEDIA.filter(m=>!q||m.niche.includes(q)||m.name.includes(q));
+ $("#p7MediaGrid").innerHTML=list.slice(0,P7.mediaLimit).map(m=>
+  `<button class="tplcard" type="button" data-p7media="${m.id}">
+   <span style="display:block;border-radius:10px;overflow:hidden">${p7MediaSvg(m).replace('width="720" height="540"','width="100%"')}</span>
+   <b>${p7Esc(m.name)}</b></button>`).join("");
+ $$("[data-p7media]").forEach(b=>b.onclick=()=>{
+  const m=P7_MEDIA.find(x=>x.id===b.dataset.p7media);
+  const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(p7MediaSvg(m));
+  edAdd(edEl("image",{src,x:edProject.w*.1,y:edProject.h*.15,w:edProject.w*.8,h:edProject.h*.6,fit:"cover"}));
+  show("editor");toast(t("success"))});
+}
+/* ---------- image effects (canvas pixel ops, honestly approximate) ---------- */
+function p7EffectApply(kind){
+ const e=edSelected();
+ if(!e||e.type!=="image"||!e.src){toast(t("selectImage"));return}
+ const img=new Image();
+ img.onload=()=>{
+  const W=Math.min(1200,img.naturalWidth||800),H=Math.round(W*(img.naturalHeight||600)/(img.naturalWidth||800));
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const ctx=c.getContext("2d");ctx.drawImage(img,0,0,W,H);
+  if(kind==="bgblur"){
+   const bg=document.createElement("canvas");bg.width=W;bg.height=H;
+   const bx=bg.getContext("2d");bx.filter="blur(18px)";bx.drawImage(img,0,0,W,H);
+   ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);
+   ctx.save();ctx.beginPath();ctx.ellipse(W/2,H/2,W*.34,H*.42,0,0,Math.PI*2);ctx.clip();
+   ctx.drawImage(img,0,0,W,H);ctx.restore();
+  }else if(kind==="eraser"){
+   /* approximate inpainting: fill center brush area by sampling ring pixels */
+   const cx=W/2,cy=H/2,r=Math.min(W,H)*.16;
+   const ring=ctx.getImageData(Math.max(0,cx-r*1.6),Math.max(0,cy-r*1.6),
+    Math.min(W,r*3.2),Math.min(H,r*3.2)).data;
+   let R=0,G=0,B=0,n=0;
+   for(let i=0;i<ring.length;i+=16){R+=ring[i];G+=ring[i+1];B+=ring[i+2];n++}
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+   g.addColorStop(0,`rgb(${R/n|0},${G/n|0},${B/n|0})`);
+   g.addColorStop(1,`rgba(${R/n|0},${G/n|0},${B/n|0},0)`);
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  }else{
+   const data=ctx.getImageData(0,0,W,H),px=data.data;
+   const src=new Uint8ClampedArray(px);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4;let r=src[i],g=src[i+1],b=src[i+2];
+    const lum=.299*r+.587*g+.114*b;
+    if(kind==="duotone"){r=14+lum*.85;g=124+lum*.45;b=123+lum*.35}
+    else if(kind==="sketch"){const v=255-Math.abs(lum-((src[Math.min(px.length-4,i+4)]||lum)))*4;
+     r=g=b=Math.max(0,Math.min(255,v))}
+    else if(kind==="halftone"){const cell=8,cx=x%cell,cy=y%cell;
+     const d=Math.hypot(cx-cell/2,cy-cell/2),rad=(1-lum/255)*cell*.62;
+     r=g=b=d<rad?30:245}
+    else if(kind==="pixelate"){const s=14,sx=Math.floor(x/s)*s,sy=Math.floor(y/s)*s;
+     const j=(sy*W+sx)*4;r=src[j];g=src[j+1];b=src[j+2]}
+    else if(kind==="grain"){const n2=(Math.random()-.5)*46;r+=n2;g+=n2;b+=n2}
+    else if(kind==="vignette"){const d=Math.hypot(x-W/2,y-H/2)/Math.hypot(W/2,H/2);
+     const f=1-Math.max(0,d-.45)*1.1;r*=f;g*=f;b*=f}
+    else if(kind==="sharpen"){const j=(y*W+Math.min(W-1,x+1))*4;
+     r=r+(r-src[j])*.8;g=g+(g-src[j+1])*.8;b=b+(b-src[j+2])*.8}
+    px[i]=r;px[i+1]=g;px[i+2]=b;
+   }
+   ctx.putImageData(data,0,0);
+   if(kind==="blur"){const c2=document.createElement("canvas");c2.width=W;c2.height=H;
+    const x2=c2.getContext("2d");x2.filter="blur(4px)";x2.drawImage(c,0,0);
+    ctx.clearRect(0,0,W,H);ctx.drawImage(c2,0,0)}
+  }
+  edSnapshot();e.src=c.toDataURL("image/png");
+  delete edImgCache[e.id];edChanged();toast(t("success"));
+ };
+ img.src=e.src;
+}
+/* ---------- Phase 7 init ---------- */
+let p7Inited=false;
+function p7Open(){show("p7");if(!p7Inited){p7Inited=true;p7Init()}p7RoomsLoad();p7FormsLoad()}
+function p7Init(){
+ $("#p7RoomCreate").onclick=p7RoomCreate;
+ $("#p7RoomSave").onclick=()=>p7RoomSave(false);
+ $("#p7InviteBtn").onclick=p7Invite;
+ $("#p7CommentBtn").onclick=p7Comment;
+ $("#p7FieldAdd").onclick=p7FieldAdd;
+ $("#p7FormCreate").onclick=p7FormCreate;
+ ["p7EmTitle","p7EmBody","p7EmCta","p7EmColor","p7EmPre","p7EmSubject","p7EmDevice"]
+  .forEach(id=>{$("#"+id).oninput=p7EmailPreview});
+ $("#p7EmDownload").onclick=()=>p7Download("nuqta-email.html",p7EmailHtml(),"text/html");
+ $("#p7EmCopy").onclick=()=>copyText(p7EmailHtml());
+ p7EmailPreview();
+ ["p7ChartData","p7ChartType","p7ChartColor","p7ChartColor2","p7ChartTitle"]
+  .forEach(id=>{$("#"+id).oninput=p7ChartParse});
+ $("#p7ChartInsert").onclick=p7ChartInsert;
+ $("#p7ChartSvg").onclick=()=>p7Download("nuqta-chart.svg",p7ChartSvg(1080,720),"image/svg+xml");
+ $("#p7ChartPng").onclick=()=>{
+  const img=new Image();img.onload=()=>{const c=document.createElement("canvas");
+   c.width=1440;c.height=960;c.getContext("2d").drawImage(img,0,0,1440,960);
+   const a=document.createElement("a");a.download="nuqta-chart.png";
+   a.href=c.toDataURL("image/png");a.click()};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(p7ChartSvg(1080,720))};
+ p7ChartParse();
+ $("#p7PresentOpen").onclick=p7PresentOpen;
+ $("#p7PresNext").onclick=()=>p7PresentMove(1);
+ $("#p7PresPrev").onclick=()=>p7PresentMove(-1);
+ $("#p7PresClose").onclick=p7PresentClose;
+ $("#p7PresCanvas").onclick=()=>p7PresentMove(1);
+ $("#p7PresNotes").oninput=e=>{
+  const notes=JSON.parse(localStorage.getItem("psd-pres-notes")||"{}");
+  notes[edProject.id+":"+P7.present.page]=e.target.value;
+  localStorage.setItem("psd-pres-notes",JSON.stringify(notes))};
+ document.addEventListener("keydown",e=>{
+  if($("#p7Present").style.display==="none")return;
+  if(e.key==="ArrowRight"||e.key===" ")p7PresentMove(RTL.has(lang)?-1:1);
+  if(e.key==="ArrowLeft")p7PresentMove(RTL.has(lang)?1:-1);
+  if(e.key==="Escape")p7PresentClose()});
+ let touchX=null;
+ $("#p7PresCanvas").addEventListener("touchstart",e=>{touchX=e.touches[0].clientX},{passive:true});
+ $("#p7PresCanvas").addEventListener("touchend",e=>{
+  if(touchX==null)return;const dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)>40)p7PresentMove(dx<0?1:-1);touchX=null},{passive:true});
+ $("#p7AudienceBtn").onclick=p7AudienceLink;
+ $("#p7MockKind").onchange=p7MockupRender;
+ $("#p7MockRefresh").onclick=p7MockupRender;
+ $("#p7MockExport").onclick=p7MockupExport;
+ p7MockupRender();
+ $("#p7MediaSearch").oninput=()=>{P7.mediaLimit=24;p7MediaRender()};
+ $("#p7MediaMore").onclick=()=>{P7.mediaLimit+=24;p7MediaRender()};
+ p7MediaRender();
+ $$("[data-p7effect]").forEach(b=>b.onclick=()=>p7EffectApply(b.dataset.p7effect));
+ /* cursor tracking on editor canvas for presence */
+ const cv=$("#edCanvas");
+ const track=e=>{const r=cv.getBoundingClientRect();
+  const p=e.touches?e.touches[0]:e;
+  P7.cursor={x:(p.clientX-r.left)/r.width,y:(p.clientY-r.top)/r.height}};
+ cv.addEventListener("mousemove",track);
+ cv.addEventListener("touchmove",track,{passive:true});
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ const btn=$("#p7OpenBtn");if(btn)btn.onclick=p7Open;
+ const q=new URLSearchParams(location.search);
+ const form=q.get("form");
+ if(form){p7Inited=true;p7Init();p7FormPublic(form)}
+});
 </script>
 </body>
 </html>
