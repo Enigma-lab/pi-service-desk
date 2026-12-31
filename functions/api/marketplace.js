@@ -1,13 +1,17 @@
 // Nuqta creator marketplace, subscriptions, reviews, notifications,
 // referrals and admin analytics. KV binding: ORDERS. Pi identity and Pi
 // payments are verified server-side; client usernames/amounts are not trusted.
-import { json, verifyPiUser, isAdmin, listAllOrders } from "./_auth.js";
-import { expectedPrice, redeemCoupon } from "./_coupons.js";
+import { json, verifyPiUser, isAdmin, listAllOrders, readJson } from "./_auth.js";
+import { expectedPrice, redeemCoupon, verifyPiPayment, claimPayment, releasePaymentClaim } from "./_coupons.js";
 
 const str = (v, n) => String(v == null ? "" : v).slice(0, n).trim();
 const low = (v) => str(v, 80).toLowerCase();
 const now = () => new Date().toISOString();
 const id = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const hash36 = (v) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (const ch of String(v)) { const c = ch.charCodeAt(0);
+    h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36); };
 export const PLANS = {
   monthly: { price: 10, days: 30 },
   quarterly: { price: 25, days: 90 },
@@ -38,22 +42,6 @@ async function notify(env, username, type, title, body, dedup) {
     body: str(body, 500), read: false, createdAt: now(),
   }));
 }
-async function verifyPayment(env, paymentId, uid, amount) {
-  if (!env.PI_API_KEY || !paymentId) return { paid: false };
-  let res;
-  try {
-    res = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}`,
-      { headers: { Authorization: `Key ${env.PI_API_KEY}` } });
-  } catch { return { paid: false }; }
-  if (!res.ok) return { paid: false };
-  const p = await res.json().catch(() => null); if (!p) return { paid: false };
-  const st = p.status || {}, tx = p.transaction || {};
-  const completed = !!(st.developer_completed && (st.transaction_verified || tx.verified));
-  const amountOk = Math.abs(Number(p.amount) - Number(amount)) < 1e-9;
-  const userOk = !p.user_uid || !uid || String(p.user_uid) === String(uid);
-  return { paid: completed && amountOk && userOk && !st.cancelled && !st.user_cancelled,
-           txid: tx.txid || "", amount: Number(p.amount) };
-}
 export function effectivePrice(x) {
   const sale = Number(x && x.salePrice) || 0;
   const active = sale > 0 && sale < Number(x.price) &&
@@ -61,7 +49,7 @@ export function effectivePrice(x) {
   return active ? Math.round(sale * 100) / 100 : Number(x.price);
 }
 function publicListing(x, reviews) {
-  const { project, ...rest } = x;
+  const { project, sellerUid, ...rest } = x;
   rest.effectivePrice = effectivePrice(x);
   rest.saleActive = rest.effectivePrice < Number(x.price);
   const rs = (reviews || []).filter(r => r.listingId === x.id);
@@ -76,7 +64,7 @@ async function referralReward(env, buyer) {
   if (await env.ORDERS.get(marker)) return;
   await env.ORDERS.put(marker, JSON.stringify({ referrer: ref.referrer, at: now() }));
   for (const [who, points] of [[ref.referrer, 50], [buyer.username, 20]]) {
-    const pid = id("rp");
+    const pid = `ref-${hash36(low(buyer.username))}`;
     await env.ORDERS.put(`referralpoints:${low(who)}:${pid}`, JSON.stringify({
       id: pid, username: who, points, reason: "referred-premium-purchase", createdAt: now(),
     }));
@@ -123,8 +111,11 @@ async function meData(env, user) {
     if (l) myListings.push(publicListing(l));
   }
   notifications.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-  const code = "NQ-" + u.replace(/[^a-z0-9]/g, "").slice(0, 16).toUpperCase();
-  await env.ORDERS.put(`referralcode:${code.toLowerCase()}`, JSON.stringify({ code, username: user.username }));
+  const code = "NQ-" + u.replace(/[^a-z0-9]/g, "").slice(0, 20).toUpperCase() +
+    "-" + hash36(u).slice(0, 6).toUpperCase();
+  const existingCode = await env.ORDERS.get(`referralcode:${code.toLowerCase()}`, "json");
+  if (!existingCode || low(existingCode.username) !== u)
+    await env.ORDERS.put(`referralcode:${code.toLowerCase()}`, JSON.stringify({ code, username: user.username }));
   return {
     ok: true, username: user.username, isAdmin: isAdmin(env, user),
     listings: myListings, purchases, sales, ledger,
@@ -214,7 +205,7 @@ export async function onRequestPost(context) {
   if (!env.ORDERS) return json({ error: "ORDERS KV binding not configured" }, 501);
   const user = await verifyPiUser(request);
   if (user.error) return json({ error: user.error }, user.status);
-  let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const parsed = await readJson(request, 1100000); if (parsed.error) return json({ error: parsed.error }, parsed.status); const body = parsed.body;
   const action = str(body && body.action, 40), u = low(user.username);
 
   if (action === "publish") {
@@ -267,33 +258,46 @@ export async function onRequestPost(context) {
   if (action === "buy") {
     const listing = await env.ORDERS.get(`listing:${str(body.listingId, 80)}`, "json");
     if (!listing || listing.status !== "approved") return json({ error: "listing not available" }, 404);
-    if (low(listing.seller) === u) return json({ error: "you cannot buy your own listing" }, 400);
+    // Self-buy check on uid as well as username (username alone misses a
+    // renamed/legacy seller record).
+    if (low(listing.seller) === u ||
+        (listing.sellerUid && user.uid && String(listing.sellerUid) === String(user.uid)))
+      return json({ error: "you cannot buy your own listing" }, 400);
     if (await env.ORDERS.get(`purchase:${u}:${listing.id}`))
       return json({ ok: true, alreadyOwned: true, project: listing.project });
     const paymentId = str(body.paymentId, 120);
-    if (paymentId && await env.ORDERS.get(`paymentused:${paymentId}`))
-      return json({ error: "payment already used" }, 409);
+    if (!paymentId) return json({ ok: false, error: "paymentId required" }, 400);
     const listPrice = effectivePrice(listing);
     const exp = await expectedPrice(env, user, { code: body.couponCode,
-      scope: "marketplace", amount: listPrice, quoteId: body.couponQuoteId });
+      scope: "marketplace", amount: listPrice, quoteId: body.couponQuoteId, paymentId });
     if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
     const paidAmount = exp.price;
-    const check = await verifyPayment(env, paymentId, user.uid, paidAmount);
+    const check = await verifyPiPayment(env, paymentId, user.uid, paidAmount);
     if (!check.paid) return json({ ok: false, error: "payment not verified" }, 402);
+    // Claim the payment bound to this buyer+listing BEFORE granting, so
+    // the same payment cannot also buy another listing / plan / premium.
+    // Same-binding retries resume (crash recovery), others conflict.
+    const claim = await claimPayment(env, paymentId,
+      { type: "marketplace", username: u, target: listing.id });
+    if (claim.error) return json({ ok: false, error: claim.error }, claim.status || 409);
     if (exp.coupon) {
       const red = await redeemCoupon(env, user, { code: body.couponCode,
         scope: "marketplace", amount: listPrice, paymentId,
         quoteId: body.couponQuoteId });
-      if (red.error) return json({ ok: false, error: red.error }, red.status || 400);
+      if (red.error) {
+        if (!claim.resumed) await releasePaymentClaim(env, paymentId, claim.claim);
+        return json({ ok: false, error: red.error }, red.status || 400);
+      }
     }
-    const saleId = id("sale");
+    // Deterministic sale id: a parallel duplicate of this buy overwrites
+    // the same purchase/sale/ledger keys instead of double-crediting.
+    const saleId = "sale" + hash36(paymentId);
     const creatorShare = Math.round(paidAmount * 0.8 * 100) / 100;
     const platformShare = Math.round((paidAmount - creatorShare) * 100) / 100;
     const purchase = { id: saleId, listingId: listing.id, title: listing.title,
       buyer: user.username, seller: listing.seller, amount: paidAmount,
       listPrice, couponCode: exp.coupon ? exp.coupon.code : "",
-      paymentId, txid: str(body.txid || check.txid, 160), createdAt: now() };
-    await env.ORDERS.put(`paymentused:${paymentId}`, JSON.stringify({ type: "marketplace", saleId }));
+      paymentId, txid: check.txid, createdAt: now() };
     await env.ORDERS.put(`purchase:${u}:${listing.id}`, JSON.stringify(purchase));
     await env.ORDERS.put(`sale:${low(listing.seller)}:${saleId}`, JSON.stringify(purchase));
     await env.ORDERS.put(`ledger:${low(listing.seller)}:${saleId}`, JSON.stringify({
@@ -302,11 +306,22 @@ export async function onRequestPost(context) {
       creatorShare, platformShare,
       payoutStatus: "pending-manual", createdAt: now(),
     }));
-    listing.sales = Number(listing.sales || 0) + 1; listing.updatedAt = now();
-    await env.ORDERS.put(`listing:${listing.id}`, JSON.stringify(listing));
+    // Increment sales on a fresh copy so a concurrent moderation/flash-sale
+    // write is not clobbered (and a just-rejected listing not resurrected).
+    const fresh = await env.ORDERS.get(`listing:${listing.id}`, "json");
+    if (fresh) {
+      fresh.sales = Number(fresh.sales || 0) + 1; fresh.updatedAt = now();
+      await env.ORDERS.put(`listing:${listing.id}`, JSON.stringify(fresh));
+    }
     await notify(env, listing.seller, "sale", "New marketplace sale",
-      `${listing.title} sold for ${paidAmount} Pi. Your 80% share is recorded as pending manual payout.`);
-    await notify(env, user.username, "order", "Marketplace purchase complete", listing.title);
+      `${listing.title} sold for ${paidAmount} Pi. Your 80% share is recorded as pending manual payout.`,
+      `sale-${saleId}`);
+    await notify(env, user.username, "order", "Marketplace purchase complete", listing.title,
+      `purchase-${saleId}`);
+    if (!claim.resumed) { // server-side analytics; clients cannot forge it
+      const akey = `analytics:${now().slice(0, 10)}:marketplace_sale`;
+      await env.ORDERS.put(akey, String((Number(await env.ORDERS.get(akey)) || 0) + 1));
+    }
     return json({ ok: true, purchase, project: listing.project, license: listing.license });
   }
 
@@ -321,17 +336,25 @@ export async function onRequestPost(context) {
 
   if (action === "review") {
     const listingId = str(body.listingId, 80);
+    const listing = await env.ORDERS.get(`listing:${listingId}`, "json");
+    if (!listing) return json({ error: "listing not found" }, 404);
+    if (low(listing.seller) === u ||
+        (listing.sellerUid && user.uid && String(listing.sellerUid) === String(user.uid)))
+      return json({ error: "you cannot review your own listing" }, 400);
     if (!await env.ORDERS.get(`purchase:${u}:${listingId}`))
       return json({ error: "verified purchase required" }, 403);
-    const rating = Math.max(1, Math.min(5, Math.round(Number(body.rating) || 0)));
+    const rating = Number(body.rating);
     const comment = str(body.comment, 600);
-    if (!rating || comment.length < 2) return json({ error: "rating and comment required" }, 400);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 2)
+      return json({ error: "rating (1-5) and comment required" }, 400);
+    const prior = await env.ORDERS.get(`review:${listingId}:${u}`, "json");
     const review = { id: `${listingId}:${u}`, listingId, buyer: user.username,
-                     rating, comment, verified: true, createdAt: now() };
+                     rating, comment, verified: true,
+                     createdAt: (prior && prior.createdAt) || now(), updatedAt: now() };
     await env.ORDERS.put(`review:${listingId}:${u}`, JSON.stringify(review));
-    const listing = await env.ORDERS.get(`listing:${listingId}`, "json");
-    if (listing) await notify(env, listing.seller, "review", "New verified review",
-      `${rating}/5 on ${listing.title}: ${comment}`);
+    await notify(env, listing.seller, "review", "New verified review",
+      `${rating}/5 on ${listing.title}: ${comment}`,
+      `review-${listingId}-${u}-${now().slice(0, 10)}`);
     return json({ ok: true, review });
   }
 
@@ -344,7 +367,8 @@ export async function onRequestPost(context) {
     if (!report.reason) return json({ error: "reason required" }, 400);
     await env.ORDERS.put(`report:${listingId}:${u}`, JSON.stringify(report));
     for (const admin of String(env.ADMIN_PI_USERNAME || "Enigma8686").split(","))
-      await notify(env, admin, "moderation", "Listing reported", `${listing.title}: ${report.reason}`);
+      await notify(env, admin, "moderation", "Listing reported", `${listing.title}: ${report.reason}`,
+        `report-${listingId}-${u}-${now().slice(0, 10)}`);
     return json({ ok: true, report });
   }
 
@@ -356,11 +380,16 @@ export async function onRequestPost(context) {
   }
   if (action === "follow") {
     const seller = low(body.seller);
-    if (!seller || seller === u) return json({ error: "invalid seller" }, 400);
+    if (!seller || seller === u || /[^a-z0-9_.-]/.test(seller))
+      return json({ error: "invalid seller" }, 400);
     const key = `follow:${u}:${seller}`;
     if (await env.ORDERS.get(key)) { await env.ORDERS.delete(key); return json({ ok: true, following: false }); }
+    const sellerListings = await env.ORDERS.list({ prefix: `listingowner:${seller}:`, limit: 1 });
+    if (!sellerListings.keys.length && !await env.ORDERS.get(`profile:${seller}`))
+      return json({ error: "seller not found" }, 404);
     await env.ORDERS.put(key, JSON.stringify({ follower: user.username, seller, createdAt: now() }));
-    await notify(env, seller, "follow", "New follower", `@${user.username} followed your seller profile.`);
+    await notify(env, seller, "follow", "New follower", `@${user.username} followed your seller profile.`,
+      `follow-${u}-${now().slice(0, 10)}`);
     return json({ ok: true, following: true });
   }
   if (action === "wishlist") {
@@ -373,34 +402,43 @@ export async function onRequestPost(context) {
   }
 
   if (action === "subscribe") {
-    const plan = PLANS[body.plan];
+    // hasOwn: PLANS["__proto__"]/["constructor"] must not resolve.
+    const planName = str(body.plan, 20);
+    const plan = Object.hasOwn(PLANS, planName) ? PLANS[planName] : null;
     if (!plan) return json({ error: "unknown plan" }, 400);
     const paymentId = str(body.paymentId, 120);
-    if (paymentId && await env.ORDERS.get(`paymentused:${paymentId}`))
-      return json({ error: "payment already used" }, 409);
+    if (!paymentId) return json({ ok: false, error: "paymentId required" }, 400);
+    const old = await env.ORDERS.get(`subscription:${u}`, "json");
+    // Idempotent retry of an already-granted subscription payment.
+    if (old && old.paymentId === paymentId) return json({ ok: true, subscription: old });
     const exp = await expectedPrice(env, user, { code: body.couponCode,
-      scope: "premium", amount: plan.price, quoteId: body.couponQuoteId });
+      scope: "premium", amount: plan.price, quoteId: body.couponQuoteId, paymentId });
     if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
-    const check = await verifyPayment(env, paymentId, user.uid, exp.price);
+    const check = await verifyPiPayment(env, paymentId, user.uid, exp.price);
     if (!check.paid) return json({ ok: false, error: "payment not verified" }, 402);
+    const claim = await claimPayment(env, paymentId,
+      { type: "subscription", username: u, target: planName });
+    if (claim.error) return json({ ok: false, error: claim.error }, claim.status || 409);
     if (exp.coupon) {
       const red = await redeemCoupon(env, user, { code: body.couponCode,
         scope: "premium", amount: plan.price, paymentId,
         quoteId: body.couponQuoteId });
-      if (red.error) return json({ ok: false, error: red.error }, red.status || 400);
+      if (red.error) {
+        if (!claim.resumed) await releasePaymentClaim(env, paymentId, claim.claim);
+        return json({ ok: false, error: red.error }, red.status || 400);
+      }
     }
-    const old = await env.ORDERS.get(`subscription:${u}`, "json");
     const base = old && new Date(old.expiresAt) > new Date() ? new Date(old.expiresAt) : new Date();
     const expiresAt = new Date(base.getTime() + plan.days * 86400000).toISOString();
-    const sub = { username: user.username, plan: body.plan, price: exp.price,
+    const sub = { username: user.username, plan: planName, price: exp.price,
       listPrice: plan.price, couponCode: exp.coupon ? exp.coupon.code : "",
       totalPaid: Number(old && old.totalPaid || 0) + exp.price,
-      paymentId, txid: str(body.txid || check.txid, 160),
+      paymentId, txid: check.txid,
       startedAt: old && old.startedAt || now(), expiresAt, autoRenew: false, updatedAt: now() };
-    await env.ORDERS.put(`paymentused:${paymentId}`, JSON.stringify({ type: "subscription", username: u }));
     await env.ORDERS.put(`subscription:${u}`, JSON.stringify(sub));
     await notify(env, user.username, "subscription", "Premium active",
-      `${body.plan} plan active until ${expiresAt.slice(0, 10)}. No auto-renew.`);
+      `${planName} plan active until ${expiresAt.slice(0, 10)}. No auto-renew.`,
+      `sub-${hash36(paymentId)}`);
     await referralReward(env, user);
     return json({ ok: true, subscription: sub });
   }
@@ -448,8 +486,18 @@ export async function onRequestPost(context) {
     const seller = low(body.seller), saleId = str(body.saleId, 80);
     const entry = await env.ORDERS.get(`ledger:${seller}:${saleId}`, "json");
     if (!entry) return json({ error: "ledger entry not found" }, 404);
-    entry.payoutStatus = body.status === "paid-manual" ? "paid-manual" : "pending-manual";
+    const nextStatus = body.status === "paid-manual" ? "paid-manual" : "pending-manual";
+    entry.payoutHistory = Array.isArray(entry.payoutHistory) ? entry.payoutHistory : [];
+    entry.payoutHistory.push({ from: entry.payoutStatus || "", to: nextStatus,
+      by: user.username, at: now(), note: str(body.note, 300),
+      ref: str(body.ref || body.txid, 160),
+      amount: Number(entry.creatorShare || 0) });
+    entry.payoutStatus = nextStatus;
     entry.payoutNote = str(body.note, 300); entry.updatedAt = now();
+    if (nextStatus === "paid-manual") {
+      entry.payoutPaidAt = now(); entry.payoutPaidBy = user.username;
+      if (str(body.ref || body.txid, 160)) entry.payoutRef = str(body.ref || body.txid, 160);
+    }
     await env.ORDERS.put(`ledger:${seller}:${saleId}`, JSON.stringify(entry));
     await notify(env, seller, "payout", "Payout status updated",
       `${entry.title}: ${entry.payoutStatus}. ${entry.payoutNote}`);

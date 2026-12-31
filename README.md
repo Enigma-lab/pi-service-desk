@@ -122,3 +122,10 @@ Never ask users for recovery phrase or password. No KYC accounts, followers or f
   runs at idle time (max 900ms delay).
 - `_headers` sets revalidation for HTML/service worker, day/week caching with
   stale-while-revalidate for language packs/assets, and `no-store` for `/api/*`.
+
+## Security hardening (2027-01-01)
+- Pi identity verified server-side via `/v2/me` (uid + username required); access tokens never stored/logged.
+- Payment approve/complete require Pi auth and payment ownership; orders use a server-side price catalog (`functions/api/_catalog.js`), verify completed payment amount/user, claim each payment for one purpose (reuse rejected), and paid orders are immutable. Admin cannot mark unverified orders paid/delivered.
+- Request-size limits, best-effort KV rate limits, generic errors, no CORS allowance, `no-store`/`nosniff` API headers, CSP/security headers in `_headers`.
+- Attack tests: `node tests/security.test.mjs` (mock KV/Pi).
+- Remaining: KV rate-limit/claim counters are best-effort under eventual consistency and parallel races; a Durable Object/transactional store would be needed for strict atomicity.

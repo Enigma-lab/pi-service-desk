@@ -935,7 +935,7 @@ const DESIGN=[{"id": "ig-post", "cat": "social", "price": 8, "delH": 24, "qty": 
 })();
 let lang=localStorage.getItem("psd-lang")||(navigator.language||"en").slice(0,2);
 if(!DICT[lang])lang="en";
-let cat="all",current=null,username="",accessToken="",serverOrders=[],sellerOrders=[];
+let cat="all",current=null,username="",accessToken="",serverOrders=[],sellerOrders=[],pendingIncomplete=null;
 const ADMIN_USER="Enigma8686";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const t=k=>(DICT[lang]&&DICT[lang][k])||DICT.en[k]||k;
@@ -1126,21 +1126,21 @@ async function loadSellerOrders(){if(username!==ADMIN_USER||!accessToken)return;
 function invoice(x){return `Nuqta Service Desk\n${t("invoice")}: ${x.code}\n${x.name}\n${t("total")}: ${x.price} Pi\n${t("status")}: ${x.status}\n${fmtD(x.date)}`}
 function openOrder(id){current=SERVICES.find(s=>s.id===id);$("#designBrief").style.display="none";$("#ordTitle").textContent=loc(current.name);$("#ordPrice").textContent=fmtN(current.price)+" π";$("#ordDel").textContent=current.del;$("#langRow").style.display=(current.cat==="translation")?"grid":"none";$("#payNote").textContent=window.Pi?"":t("piOnly");show("order")}
 function makeOrder(status){
- const code="NSD-"+Date.now().toString(36).toUpperCase().slice(-6);
- const o={code,service:current.id,name:loc(current.name),price:current.price,status,date:new Date().toISOString(),request:($("#reqText").value.trim()+designBriefText()),contact:$("#contactVal").value.trim(),delivery:"in-app",deliveryText:"",design:!!current.design,bundleItems:current.bundleItems||[],from:$("#fromLang").value,to:$("#toLang").value};
+ const code="NSD-"+[...crypto.getRandomValues(new Uint8Array(9))].map(b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+ const o={code,service:current.id,name:loc(current.name),price:current.price,status,date:new Date().toISOString(),request:($("#reqText").value.trim()+designBriefText()),contact:$("#contactVal").value.trim(),delivery:"in-app",deliveryText:"",design:!!current.design,bundleItems:current.bundleItems||[],quantity:current.design?parseInt($("#briefQty").value||"1",10):1,rush:!!(current.design&&$("#briefRush").checked),sourceFile:!!(current.design&&$("#briefSource").checked),from:$("#fromLang").value,to:$("#toLang").value};
  const all=orders();all.unshift(o);saveOrders(all);renderOrders();return o;
 }
-async function postJSON(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(url+" "+r.status);return r.json().catch(()=>({}))}
+async function postJSON(url,body){const r=await fetch(url,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},accessToken?{Authorization:"Bearer "+accessToken}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error(url+" "+r.status);return r.json().catch(()=>({}))}
 function piReady(){return !!(window.Pi&&Pi.init&&Pi.createPayment)}
 async function piAuth(){
  if(!piReady()){toast(t("piOnly"));return null}
  try{Pi.init({version:"2.0",sandbox:localStorage.getItem("psd-pi-sandbox")==="1"});
  const auth=await Pi.authenticate(["username","payments"],onIncomplete);
- username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();if(window.p5OnSignIn)p5OnSignIn();return auth;
+ username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";if(pendingIncomplete){const pi=pendingIncomplete;pendingIncomplete=null;postJSON("/api/payments/complete",{paymentId:pi.identifier,txid:(pi.transaction&&pi.transaction.txid)||""}).catch(()=>{})}renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();if(window.p5OnSignIn)p5OnSignIn();return auth;
  }catch(e){toast(t("error"));return null}
 }
 function onIncomplete(payment){
- if(payment&&payment.identifier){postJSON("/api/payments/complete",{paymentId:payment.identifier,txid:(payment.transaction&&payment.transaction.txid)||""}).catch(()=>{})}
+ if(payment&&payment.identifier){if(accessToken)postJSON("/api/payments/complete",{paymentId:payment.identifier,txid:(payment.transaction&&payment.transaction.txid)||""}).catch(()=>{});else pendingIncomplete=payment}
 }
 function renderUser(){$("#userLine").textContent=username?(t("signedAs")+" @"+username):"";$("#signBtn").style.display=username?"none":""}
 async function payFor(item,onDone,orderObj){
@@ -2248,15 +2248,15 @@ function wbSave(){try{localStorage.setItem("psd-wb",JSON.stringify(wbState))}cat
 function wbRender(){
  wbLoad();const box=$("#wbNotes");if(!box)return;
  const colors=["#fff3b0","#c8f4de","#ffd6e0","#cfe4ff","#ffe0c2"];
- box.innerHTML=wbState.notes.map((n,i)=>`<div data-wbnote="${n.id}" style="position:absolute;left:${n.x}px;top:${n.y}px;width:150px;min-height:90px;background:${n.color};border-radius:10px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.18);color:#24313a;cursor:move">
-  <textarea data-wbtext="${n.id}" style="width:100%;min-height:52px;background:transparent;border:0;color:#24313a;font-weight:700">${p3Esc(n.text)}</textarea>
-  <button class="btnGhost" type="button" data-wbcolor="${n.id}">🎨</button>
-  <button class="btnGhost" type="button" data-wbdel="${n.id}">🗑</button></div>`).join("");
+ box.innerHTML=wbState.notes.map((n,i)=>`<div data-wbnote="${p3Esc(n.id)}" style="position:absolute;left:${Math.max(0,Math.min(900,+n.x||0))}px;top:${Math.max(0,Math.min(600,+n.y||0))}px;width:150px;min-height:90px;background:${colors.includes(n.color)?n.color:colors[0]};border-radius:10px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.18);color:#24313a;cursor:move">
+  <textarea data-wbtext="${p3Esc(n.id)}" style="width:100%;min-height:52px;background:transparent;border:0;color:#24313a;font-weight:700">${p3Esc(n.text)}</textarea>
+  <button class="btnGhost" type="button" data-wbcolor="${p3Esc(n.id)}">🎨</button>
+  <button class="btnGhost" type="button" data-wbdel="${p3Esc(n.id)}">🗑</button></div>`).join("");
  const svg=$("#wbSvg"),byId={};wbState.notes.forEach(n=>byId[n.id]=n);
  svg.setAttribute("viewBox","0 0 900 340");
  svg.innerHTML=wbState.links.filter(l=>byId[l[0]]&&byId[l[1]]).map(l=>{
   const a=byId[l[0]],b=byId[l[1]];
-  return `<line x1="${a.x+75}" y1="${a.y+45}" x2="${b.x+75}" y2="${b.y+45}" stroke="#0e7c7b" stroke-width="3" stroke-dasharray="7 5"/>`}).join("");
+  return `<line x1="${(+a.x||0)+75}" y1="${(+a.y||0)+45}" x2="${(+b.x||0)+75}" y2="${(+b.y||0)+45}" stroke="#0e7c7b" stroke-width="3" stroke-dasharray="7 5"/>`}).join("");
  const cv=$("#wbCanvas"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
  ctx.strokeStyle="#24313a";ctx.lineWidth=3;ctx.lineCap="round";
  wbState.strokes.forEach(st=>{ctx.beginPath();st.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()});
@@ -2428,7 +2428,7 @@ async function shareViewLoad(token){
   const d=await r.json(),proj=d.project||{};
   $("#shareMeta").textContent=(d.name||"")+" · @"+(d.owner||"")+" · "+fmtN(d.views||0)+" "+t("views");
   const keep=edProject;edProject=proj;
-  $("#sharePages").innerHTML=(proj.pages||[]).map((p,i)=>`<canvas data-sharepage="${i}" width="${proj.w||1080}" height="${proj.h||1080}" style="width:100%;border-radius:14px;margin-bottom:12px;background:#fff"></canvas>`).join("");
+  $("#sharePages").innerHTML=(proj.pages||[]).map((p,i)=>`<canvas data-sharepage="${i}" width="${Math.max(1,Math.min(4096,+proj.w||1080))}" height="${Math.max(1,Math.min(4096,+proj.h||1080))}" style="width:100%;border-radius:14px;margin-bottom:12px;background:#fff"></canvas>`).join("");
   (proj.pages||[]).forEach((p,i)=>{edProject.page=i;
    const cv=document.querySelector(`[data-sharepage="${i}"]`);
    if(cv)edRenderCanvas(cv.getContext("2d"),proj.w||1080,proj.h||1080,true)});
@@ -4471,7 +4471,7 @@ async function p7Results(id){
   html+=`<div class="rowbtns"><button class="btn2" type="button" id="p7Csv">${t("exportCsv")}</button></div>`;
   $("#p7Results").innerHTML=html;
   $("#p7Csv").onclick=()=>{
-   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+   const q=v=>{let x=String(v==null?"":v);if(/^[=+@\t\r-]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
    const rows=[[t("date"),"username",...fields.map(f=>f.label)].map(q).join(",")]
     .concat(resps.map(r=>[r.at,r.username||"anonymous",...fields.map(f=>r.answers[f.id])].map(q).join(",")));
    p7Download("nuqta-form-results.csv",rows.join("\n"),"text/csv")};
@@ -5694,7 +5694,7 @@ function p9Render(){
 window.p9Render=p9Render;
 const oldIncomplete=window.onIncomplete;
 window.onIncomplete=function(payment){p9Incomplete=payment||null;
- if(payment&&payment.identifier)postJSON("/api/payments/complete",{paymentId:payment.identifier,txid:(payment.transaction&&payment.transaction.txid)||""}).catch(()=>{});
+ if(payment&&payment.identifier){if(accessToken)postJSON("/api/payments/complete",{paymentId:payment.identifier,txid:(payment.transaction&&payment.transaction.txid)||""}).catch(()=>{});else pendingIncomplete=payment}
  p9Render()};
 function p9AdCount(type){const k="psd-p9-ads-"+new Date().toISOString().slice(0,10);
  let d={};try{d=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}return d[type]||0}

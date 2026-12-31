@@ -2,7 +2,7 @@
 // Identity is verified server-side via Pi /v2/me; admin allowlist comes from
 // env ADMIN_PI_USERNAME (comma-separated, default Enigma8686).
 // GET lists all orders; POST updates status / delivery text / revision note.
-import { json, requireAdmin, listAllOrders } from "../_auth.js";
+import { json, requireAdmin, listAllOrders, readJson, rateLimit } from "../_auth.js";
 
 const STATUSES = ["paid", "payment-pending", "in-progress", "delivered", "refund-needed", "draft"];
 const str = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -24,14 +24,18 @@ export async function onRequestPost(context) {
   if (!env.ORDERS) return json({ error: "ORDERS KV binding not configured" }, 501);
   const admin = await requireAdmin(request, env);
   if (admin.error) return json({ error: admin.error }, admin.status);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  if (!await rateLimit(env, `admin-orders:${admin.uid}`, 180)) return json({ error: "Too many requests" }, 429);
+  const parsed = await readJson(request, 65536);
+  if (parsed.error) return json({ error: parsed.error }, parsed.status);
+  const body = parsed.body;
   const code = str(body && body.code, 40);
   if (!code) return json({ error: "order code required" }, 400);
   const order = await env.ORDERS.get(`order:${code}`, "json");
   if (!order) return json({ error: "order not found" }, 404);
   if (body.status != null) {
     if (!STATUSES.includes(body.status)) return json({ error: "invalid status" }, 400);
+    if (["paid","in-progress","delivered"].includes(body.status) && !order.paymentVerified)
+      return json({ error: "order payment is not verified" }, 409);
     order.status = body.status;
   }
   if (body.deliveryText != null) order.deliveryText = str(body.deliveryText, 20000);

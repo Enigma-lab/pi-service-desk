@@ -1,13 +1,18 @@
-// Shared coupon/campaign logic for Nuqta Service Desk.
+// Shared coupon/campaign + Pi payment logic for Nuqta Service Desk.
 // Coupons are created by the admin only. A buyer first validates a code,
 // which reserves a short-lived quote (15 minutes) so max-uses cannot be
 // oversold by parallel checkouts; after the Pi payment completes at the
 // discounted amount, the quote is redeemed exactly once per user.
 // KV keys:
 //   coupon:{CODE}                 coupon definition + uses counter
-//   couponquote:{quoteId}         reservation (username/code/scope/amount)
+//   couponquote:{CODE}:{quoteId}  reservation (username/code/scope/amount)
 //   couponredeem:{CODE}:{user}    one redemption per user per code
 //   couponpayment:{paymentId}     a payment can redeem only one coupon
+//   paymentused:{paymentId}       a payment can buy exactly one thing,
+//                                 bound to {type, username, target}
+// NOTE: Cloudflare KV has no compare-and-swap, so claim+readback below
+// narrows but cannot mathematically eliminate cross-colo races. A hard
+// guarantee needs a Durable Object / D1 unique constraint on paymentId.
 export const COUPON_SCOPES = ["all", "premium", "marketplace", "services"];
 export const QUOTE_TTL_MS = 15 * 60 * 1000;
 export const MIN_FINAL_PI = 0.1;
@@ -60,13 +65,19 @@ export async function checkCoupon(env, user, { code, scope, amount }) {
   const coupon = await getCoupon(env, code);
   if (!coupon || coupon.active === false)
     return { error: "coupon not found or inactive", status: 404 };
+  coupon.code = normalizeCode(coupon.code) || normalizeCode(code);
   if (coupon.expiresAt && new Date(coupon.expiresAt) <= new Date())
     return { error: "coupon expired", status: 410 };
+  // Reject an unknown scope instead of silently treating it as "all":
+  // scope is part of what the discount was granted for.
+  if (scope != null && scope !== "" && !COUPON_SCOPES.includes(scope))
+    return { error: "unknown coupon scope", status: 400 };
   const wantScope = COUPON_SCOPES.includes(scope) ? scope : "all";
   if (coupon.scope !== "all" && coupon.scope !== wantScope)
     return { error: "coupon does not apply to this purchase", status: 400 };
   const amt = Number(amount) || 0;
-  if (!(amt > 0)) return { error: "amount required", status: 400 };
+  if (!(amt > 0) || !Number.isFinite(amt))
+    return { error: "amount required", status: 400 };
   if (coupon.minAmount && amt < Number(coupon.minAmount))
     return { error: `coupon needs a minimum of ${coupon.minAmount} Pi`, status: 400 };
   if (await env.ORDERS.get(`couponredeem:${coupon.code}:${low(user.username)}`))
@@ -76,11 +87,14 @@ export async function checkCoupon(env, user, { code, scope, amount }) {
   return { coupon, price, scope: wantScope, amount: round2(amt) };
 }
 
-async function activeReservations(env, code, exceptQuoteId) {
-  const quotes = await scanPrefix(env, "couponquote:");
+async function activeReservations(env, code, exceptQuoteId, exceptUsername) {
+  // Per-code prefix: scanning every quote in the store both costs a full
+  // table read per checkout and silently undercounts past the scan cap.
+  const quotes = await scanPrefix(env, `couponquote:${code}:`);
   const t = Date.now();
   return quotes.filter((q) =>
     q.code === code && q.id !== exceptQuoteId &&
+    low(q.username) !== low(exceptUsername || "\0") &&
     new Date(q.expiresAt).getTime() > t).length;
 }
 
@@ -93,18 +107,19 @@ export async function quoteCoupon(env, user, input) {
   // Reuse this user's live quote for the code (e.g. applied in the coupon
   // box, then quoted again at checkout) so one checkout never reserves
   // two slots against maxUses.
-  const existing = (await scanPrefix(env, "couponquote:")).find((q) =>
+  const existing = (await scanPrefix(env, `couponquote:${coupon.code}:`)).find((q) =>
     q.code === coupon.code && low(q.username) === low(user.username) &&
     new Date(q.expiresAt).getTime() > Date.now());
   if (existing) {
     existing.scope = scope; existing.amount = amount; existing.price = price;
     existing.discount = round2(amount - price);
     existing.expiresAt = new Date(Date.now() + QUOTE_TTL_MS).toISOString();
-    await env.ORDERS.put(`couponquote:${existing.id}`, JSON.stringify(existing));
+    await env.ORDERS.put(`couponquote:${coupon.code}:${existing.id}`,
+      JSON.stringify(existing), { expirationTtl: QUOTE_TTL_MS / 1000 });
     return { ok: true, quote: existing, coupon: publicCoupon(coupon) };
   }
   if (coupon.maxUses > 0) {
-    const reserved = await activeReservations(env, coupon.code, "");
+    const reserved = await activeReservations(env, coupon.code, "", user.username);
     if (Number(coupon.uses || 0) + reserved >= coupon.maxUses)
       return { error: "coupon fully used", status: 409 };
   }
@@ -115,7 +130,9 @@ export async function quoteCoupon(env, user, input) {
     createdAt: nowIso(),
     expiresAt: new Date(Date.now() + QUOTE_TTL_MS).toISOString(),
   };
-  await env.ORDERS.put(`couponquote:${quote.id}`, JSON.stringify(quote));
+  // TTL so expired reservations do not accumulate and poison later scans.
+  await env.ORDERS.put(`couponquote:${coupon.code}:${quote.id}`,
+    JSON.stringify(quote), { expirationTtl: QUOTE_TTL_MS / 1000 });
   return { ok: true, quote, coupon: publicCoupon(coupon) };
 }
 
@@ -125,27 +142,55 @@ export function publicCoupon(c) {
   return rest;
 }
 
+// A prior redemption for THIS payment/user/code/amount means the buyer
+// already paid the discounted price and a previous completion attempt
+// crashed after redeeming. Resuming must not fail with "already used",
+// and must not become a reusable discount: callers still verify the
+// payment itself and claim it bound to one target (claimPayment).
+async function priorRedemption(env, user, { code, amount, paymentId }) {
+  const pid = str(paymentId, 120);
+  if (!pid) return null;
+  const prior = await env.ORDERS.get(`couponpayment:${pid}`, "json");
+  if (!prior) return null;
+  if (low(prior.username) !== low(user.username)) return null;
+  if (prior.code !== normalizeCode(code)) return null;
+  if (Math.abs(Number(prior.amount) - round2(amount)) > 1e-9) return null;
+  return prior;
+}
+
 // Expected payable price when a coupon code is supplied at purchase time.
 // Without a code, returns the plain amount. With a code, the quote (if
-// given) must match user/code/scope/amount and still be live.
-export async function expectedPrice(env, user, { code, scope, amount, quoteId }) {
+// given) must match user/code/scope; an expired quote falls back to a
+// fresh capacity check so a buyer who already paid is not stranded.
+export async function expectedPrice(env, user, { code, scope, amount, quoteId, paymentId }) {
   const amt = round2(amount);
   if (!normalizeCode(code)) return { price: amt, coupon: null, quote: null };
   const chk = await checkCoupon(env, user, { code, scope, amount: amt });
-  if (chk.error) return chk;
+  if (chk.error) {
+    const prior = await priorRedemption(env, user, { code, amount: amt, paymentId });
+    if (prior) {
+      const coupon = await getCoupon(env, code);
+      return { price: prior.price, coupon: coupon || { code: prior.code },
+               quote: null, alreadyRedeemed: true };
+    }
+    return chk;
+  }
   let quote = null;
   if (quoteId) {
-    quote = await env.ORDERS.get(`couponquote:${str(quoteId, 80)}`, "json");
+    quote = await env.ORDERS.get(
+      `couponquote:${chk.coupon.code}:${str(quoteId, 80)}`, "json");
     // The quote reserves capacity for this user/code/scope; the payable
     // price is always recomputed here from the actual purchase amount, so
     // a code applied before checkout still discounts correctly.
-    if (!quote || quote.code !== chk.coupon.code ||
+    if (quote && (quote.code !== chk.coupon.code ||
         low(quote.username) !== low(user.username) ||
-        quote.scope !== chk.scope ||
-        new Date(quote.expiresAt) <= new Date())
-      return { error: "coupon quote expired or mismatched; validate the code again", status: 409 };
-  } else if (chk.coupon.maxUses > 0) {
-    const reserved = await activeReservations(env, chk.coupon.code, "");
+        quote.scope !== chk.scope))
+      return { error: "coupon quote mismatched; validate the code again", status: 409 };
+    if (!quote || new Date(quote.expiresAt) <= new Date()) quote = null;
+  }
+  if (!quote && chk.coupon.maxUses > 0) {
+    const reserved = await activeReservations(
+      env, chk.coupon.code, "", user.username);
     if (Number(chk.coupon.uses || 0) + reserved >= chk.coupon.maxUses)
       return { error: "coupon fully used", status: 409 };
   }
@@ -153,66 +198,147 @@ export async function expectedPrice(env, user, { code, scope, amount, quoteId })
 }
 
 // Redeem after the Pi payment at the discounted price is verified.
-// Idempotent per payment: redeeming the same payment twice returns the
-// original redemption instead of double-counting.
+// Claim records are written BEFORE the uses counter is incremented, so a
+// crash/retry resumes (counted flag) instead of double-counting or
+// letting the same user redeem the code for a second purchase.
 export async function redeemCoupon(env, user, { code, scope, amount, paymentId, quoteId }) {
-  const exp = await expectedPrice(env, user, { code, scope, amount, quoteId });
-  if (exp.error) {
-    // Already redeemed by this user for this payment: treat as success so
-    // purchase completion retries do not fail after payment.
-    if (paymentId) {
-      const prior = await env.ORDERS.get(`couponpayment:${str(paymentId, 120)}`, "json");
-      if (prior && low(prior.username) === low(user.username))
-        return { ok: true, alreadyRedeemed: true, price: prior.price, code: prior.code };
-    }
-    return exp;
-  }
-  if (!exp.coupon) return { ok: true, price: exp.price, code: "" };
   const pid = str(paymentId, 120);
+  const exp = await expectedPrice(env, user, { code, scope, amount, quoteId, paymentId: pid });
+  if (exp.error) return exp;
+  if (!exp.coupon) return { ok: true, price: exp.price, code: "" };
+  const couponCode = normalizeCode(exp.coupon.code) || normalizeCode(code);
+
   if (pid) {
     const prior = await env.ORDERS.get(`couponpayment:${pid}`, "json");
     if (prior) {
-      if (low(prior.username) === low(user.username) && prior.code === exp.coupon.code)
+      const same = low(prior.username) === low(user.username) &&
+        prior.code === couponCode &&
+        Math.abs(Number(prior.amount) - round2(amount)) <= 1e-9;
+      if (!same) return { error: "payment already used for a coupon", status: 409 };
+      if (prior.counted)
         return { ok: true, alreadyRedeemed: true, price: prior.price, code: prior.code };
-      return { error: "payment already used for a coupon", status: 409 };
+      // Claimed by an earlier attempt that crashed before counting:
+      // fall through and finish counting exactly once.
+      return finishRedemption(env, user, prior, exp);
     }
   }
-  const coupon = exp.coupon;
-  coupon.uses = Number(coupon.uses || 0) + 1;
-  coupon.updatedAt = nowIso();
-  await env.ORDERS.put(`coupon:${coupon.code}`, JSON.stringify(coupon));
   const redemption = {
-    code: coupon.code, username: user.username, scope: scope || "all",
+    code: couponCode, username: user.username,
+    scope: COUPON_SCOPES.includes(scope) ? scope : "all",
     amount: round2(amount), price: exp.price,
     discount: round2(Number(amount) - exp.price),
-    paymentId: pid, redeemedAt: nowIso(),
+    paymentId: pid, redeemedAt: nowIso(), counted: false,
+    claim: randId("c"),
   };
+  // Claim per-user and per-payment first. Readback catches a parallel
+  // redemption of the same code by this user with a different payment
+  // (same-colo); the loser must not also get the discount.
   await env.ORDERS.put(
-    `couponredeem:${coupon.code}:${low(user.username)}`, JSON.stringify(redemption));
+    `couponredeem:${couponCode}:${low(user.username)}`, JSON.stringify(redemption));
   if (pid)
     await env.ORDERS.put(`couponpayment:${pid}`, JSON.stringify(redemption));
-  if (exp.quote)
-    await env.ORDERS.delete(`couponquote:${exp.quote.id}`);
-  return { ok: true, price: exp.price, code: coupon.code, redemption };
+  const back = await env.ORDERS.get(
+    `couponredeem:${couponCode}:${low(user.username)}`, "json");
+  if (back && back.claim !== redemption.claim &&
+      !(pid && back.paymentId === pid)) {
+    if (pid) await env.ORDERS.delete(`couponpayment:${pid}`);
+    return { error: "coupon already used by this account", status: 409 };
+  }
+  return finishRedemption(env, user, redemption, exp);
 }
 
-// Shared Pi payment verification (completed + verified + amount/user match).
+async function finishRedemption(env, user, redemption, exp) {
+  const coupon = await getCoupon(env, redemption.code);
+  if (coupon && !redemption.counted) {
+    coupon.code = redemption.code;
+    coupon.uses = Number(coupon.uses || 0) + 1;
+    coupon.updatedAt = nowIso();
+    await env.ORDERS.put(`coupon:${coupon.code}`, JSON.stringify(coupon));
+  }
+  const done = { ...redemption, counted: true };
+  await env.ORDERS.put(
+    `couponredeem:${redemption.code}:${low(user.username)}`, JSON.stringify(done));
+  if (redemption.paymentId)
+    await env.ORDERS.put(`couponpayment:${redemption.paymentId}`, JSON.stringify(done));
+  if (exp && exp.quote)
+    await env.ORDERS.delete(`couponquote:${redemption.code}:${exp.quote.id}`);
+  return { ok: true, price: redemption.price, code: redemption.code, redemption: done };
+}
+
+// Claim a verified payment for exactly one grant, bound to
+// {type, username, target}. A retry of the same grant (same binding)
+// resumes instead of failing, so a crash after claiming does not burn a
+// paid purchase; any other reuse is a conflict. Legacy records without
+// a target are treated as spent (callers check already-granted first).
+export async function claimPayment(env, paymentId, binding) {
+  const pid = str(paymentId, 120);
+  if (!pid) return { error: "paymentId required", status: 400 };
+  const key = `paymentused:${pid}`;
+  const want = {
+    type: str(binding && binding.type, 40),
+    username: low(binding && binding.username),
+    target: str(binding && binding.target, 160),
+  };
+  const existing = await env.ORDERS.get(key, "json");
+  if (existing) {
+    if (existing.type === want.type &&
+        low(existing.username) === want.username &&
+        str(existing.target, 160) === want.target && want.target)
+      return { ok: true, resumed: true, claim: existing.claim || "" };
+    return { error: "payment already used", status: 409 };
+  }
+  const record = { ...want, claim: randId("p"), at: nowIso() };
+  await env.ORDERS.put(key, JSON.stringify(record));
+  const back = await env.ORDERS.get(key, "json");
+  if (back && back.claim !== record.claim) {
+    // Lost a parallel claim race for this paymentId.
+    if (back.type === want.type && low(back.username) === want.username &&
+        str(back.target, 160) === want.target)
+      return { ok: true, resumed: true, claim: back.claim };
+    return { error: "payment already used", status: 409 };
+  }
+  return { ok: true, resumed: false, claim: record.claim };
+}
+
+// Release a claim we just made when a later step fails before any grant,
+// so the buyer can retry with the same (already paid) payment.
+export async function releasePaymentClaim(env, paymentId, claim) {
+  const pid = str(paymentId, 120);
+  if (!pid || !claim) return;
+  const key = `paymentused:${pid}`;
+  const existing = await env.ORDERS.get(key, "json");
+  if (existing && existing.claim === claim) await env.ORDERS.delete(key);
+}
+
+// Shared Pi payment verification. Fail closed on every binding:
+// identifier, payer uid (both sides must be present), direction
+// (user_to_app only -- an app-to-user payout must never count as a
+// purchase), network (mainnet unless PI_NETWORK overrides), amount,
+// and completed+verified status with a real txid.
 export async function verifyPiPayment(env, paymentId, uid, amount) {
-  if (!env.PI_API_KEY || !paymentId) return { paid: false };
+  const pid = str(paymentId, 120);
+  if (!env.PI_API_KEY || !pid || !uid) return { paid: false };
+  const want = Number(amount);
+  if (!Number.isFinite(want) || want <= 0) return { paid: false };
   let res;
   try {
-    res = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}`,
+    res = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(pid)}`,
       { headers: { Authorization: `Key ${env.PI_API_KEY}` } });
   } catch { return { paid: false }; }
   if (!res.ok) return { paid: false };
   const p = await res.json().catch(() => null);
   if (!p) return { paid: false };
   const st = p.status || {}, tx = p.transaction || {};
-  const completed = !!(st.developer_completed && (st.transaction_verified || tx.verified));
-  const amountOk = Math.abs(Number(p.amount) - Number(amount)) < 1e-9;
-  const userOk = !p.user_uid || !uid || String(p.user_uid) === String(uid);
-  return {
-    paid: completed && amountOk && userOk && !st.cancelled && !st.user_cancelled,
-    txid: tx.txid || "", amount: Number(p.amount),
-  };
+  const wantNetwork = str(env.PI_NETWORK, 40) || "Pi Network";
+  const paid = !!(
+    String(p.identifier || "") === pid &&
+    p.user_uid && String(p.user_uid) === String(uid) &&
+    p.direction === "user_to_app" &&
+    String(p.network || "") === wantNetwork &&
+    Math.abs(Number(p.amount) - want) < 1e-6 &&
+    st.developer_approved && st.developer_completed &&
+    st.transaction_verified && tx.verified && tx.txid &&
+    !st.cancelled && !st.user_cancelled
+  );
+  return { paid, txid: tx.txid || "", amount: Number(p.amount) };
 }

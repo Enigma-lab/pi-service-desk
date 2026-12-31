@@ -6,10 +6,10 @@
 //                         the discounted amount (services/templates flow;
 //                         marketplace/premium redeem inside their endpoints).
 // - POST create/deactivate admin only.
-import { json, verifyPiUser, isAdmin } from "./_auth.js";
+import { json, verifyPiUser, isAdmin, readJson } from "./_auth.js";
 import {
   COUPON_SCOPES, normalizeCode, round2, quoteCoupon, redeemCoupon,
-  expectedPrice, publicCoupon, verifyPiPayment,
+  expectedPrice, publicCoupon, verifyPiPayment, claimPayment, releasePaymentClaim,
 } from "./_coupons.js";
 
 const str = (v, n) => String(v == null ? "" : v).slice(0, n).trim();
@@ -66,15 +66,29 @@ export async function onRequestPost(context) {
   if (!env.ORDERS) return json({ error: "ORDERS KV binding not configured" }, 501);
   const user = await verifyPiUser(request);
   if (user.error) return json({ error: user.error }, user.status);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const parsed = await readJson(request, 16384);
+  if (parsed.error) return json({ error: parsed.error }, parsed.status);
+  const body = parsed.body;
   const action = str(body && body.action, 40);
 
   if (action === "validate") {
+    const amount = Number(body.amount);
+    if ((body.scope && !COUPON_SCOPES.includes(body.scope)) ||
+        !Number.isFinite(amount) || amount <= 0 || amount > 100000)
+      return json({ ok: false, error: "valid scope and amount required" }, 400);
+    const attemptKey = `couponattempt:${user.username.toLowerCase()}:` +
+      new Date().toISOString().slice(0, 13);
+    const attempts = Number(await env.ORDERS.get(attemptKey)) || 0;
+    if (attempts >= 30)
+      return json({ ok: false, error: "too many coupon attempts; try again later" }, 429);
     const out = await quoteCoupon(env, user, {
-      code: body.code, scope: body.scope, amount: Number(body.amount),
+      code: body.code, scope: body.scope, amount,
     });
-    if (out.error) return json({ ok: false, error: out.error }, out.status || 400);
+    if (out.error) {
+      await env.ORDERS.put(attemptKey, String(attempts + 1),
+        { expirationTtl: 3600 });
+      return json({ ok: false, error: out.error }, out.status || 400);
+    }
     return json({ ok: true, quote: out.quote, coupon: out.coupon });
   }
 
@@ -82,24 +96,37 @@ export async function onRequestPost(context) {
     // Generic redemption for services/templates: the Pi payment itself must
     // verify at the discounted amount before the coupon is consumed.
     const amount = round2(body.amount);
+    if ((body.scope && !COUPON_SCOPES.includes(body.scope)) || !(amount > 0) || amount > 100000)
+      return json({ ok: false, error: "valid scope and amount required" }, 400);
+    const paymentId = str(body.paymentId, 120);
+    if (!paymentId) return json({ ok: false, error: "paymentId required" }, 400);
     const exp = await expectedPrice(env, user, {
-      code: body.code, scope: body.scope, amount, quoteId: body.quoteId,
+      code: body.code, scope: body.scope, amount, quoteId: body.quoteId, paymentId,
     });
     if (exp.error) return json({ ok: false, error: exp.error }, exp.status || 400);
-    const paymentId = str(body.paymentId, 120);
+    if (!exp.coupon) return json({ ok: false, error: "coupon code required" }, 400);
     const check = await verifyPiPayment(env, paymentId, user.uid, exp.price);
     if (!check.paid) return json({ ok: false, error: "payment not verified" }, 402);
+    const claim = await claimPayment(env, paymentId, { type: "coupon-redeem",
+      username: user.username.toLowerCase(),
+      target: `${body.scope || "all"}:${exp.coupon.code}:${amount}` });
+    if (claim.error) return json({ ok: false, error: claim.error }, claim.status || 409);
     const out = await redeemCoupon(env, user, {
       code: body.code, scope: body.scope, amount,
       paymentId, quoteId: body.quoteId,
     });
-    if (out.error) return json({ ok: false, error: out.error }, out.status || 400);
+    if (out.error) {
+      if (!claim.resumed) await releasePaymentClaim(env, paymentId, claim.claim);
+      return json({ ok: false, error: out.error }, out.status || 400);
+    }
     return json({ ok: true, price: out.price, code: out.code });
   }
 
   if (action === "create" || action === "deactivate") {
     if (!isAdmin(env, user)) return json({ error: "Admin only" }, 403);
     const code = normalizeCode(body.code);
+    if (action === "create" && code.length < 6)
+      return json({ error: "code must be at least 6 characters" }, 400);
     if (code.length < 3) return json({ error: "code must be at least 3 characters" }, 400);
     if (action === "deactivate") {
       const existing = await env.ORDERS.get(`coupon:${code}`, "json");
