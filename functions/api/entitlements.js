@@ -43,7 +43,7 @@ export async function onRequestGet(context) {
   const rec = await env.ORDERS.get(`entitlement:${ownerKey(user)}:${PRODUCT}`, "json");
   const sub = await env.ORDERS.get(`subscription:${user.username.toLowerCase()}`, "json");
   const subActive = !!(sub && new Date(sub.expiresAt) > new Date());
-  return json({ ok: true, premium: !!((rec && rec.premium) || subActive),
+  return json({ ok: true, premium: !!((rec && (rec.premium || (rec.adPremiumUntil && new Date(rec.adPremiumUntil) > new Date()))) || subActive),
     product: PRODUCT, subscription: subActive ? sub : null });
 }
 

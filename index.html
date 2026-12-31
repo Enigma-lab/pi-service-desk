@@ -119,6 +119,14 @@ iframe#webFrame{background:#fff}
 img[loading=lazy]{background:var(--soft)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Phase 9 Pi ecosystem refocus */
+body{padding-bottom:env(safe-area-inset-bottom)}#bottomNav{padding-bottom:env(safe-area-inset-bottom)}
+.piDash{background:linear-gradient(135deg,var(--soft),var(--card));border:2px solid var(--teal);border-radius:20px;padding:16px;margin:16px 0}
+.piGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.piStat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
+.piStat b{font-size:1.25rem;display:block}.piCheck li{margin:7px 0}
+.piEcoCard{text-align:start}.advancedExport{border:2px dashed var(--amber);border-radius:16px;padding:12px;margin:14px 0}
+.sandboxOn{background:#7c2d12;color:#fff;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:700}
 </style>
 </head>
 <body>
@@ -139,7 +147,45 @@ img[loading=lazy]{background:var(--soft)}
   </div>
   <p class="note">👋 <b data-i="hello"></b> · <span id="userLine"></span>
   <button class="btnGhost" id="signBtn" type="button" data-i="signIn"></button></p>
-  <div class="free"><h2 class="sec" style="margin-top:0">🎁 <span data-i="freeDaily"></span></h2>
+  <div id="p9Sandbox" class="sandboxOn" style="display:none"></div>
+<section class="piDash" aria-label="Pioneer dashboard">
+ <h2 class="sec" style="margin-top:0">π <span data-i="p9Dash"></span></h2>
+ <p class="note" id="p9BrowserStatus"></p>
+ <div class="piGrid">
+  <div class="piStat"><span data-i="p9Pioneer"></span><b id="p9User">—</b><small id="p9WalletReady"></small></div>
+  <div class="piStat"><span data-i="orders"></span><b id="p9Orders">0</b><button class="btnGhost" type="button" data-p9go="orders" data-i="p9View"></button></div>
+  <div class="piStat"><span data-i="myProjects"></span><b id="p9Projects">0</b><button class="btnGhost" type="button" data-p9go="editor" data-i="p9View"></button></div>
+  <div class="piStat"><span data-i="market"></span><b id="p9Market">0</b><button class="btnGhost" type="button" data-p9go="market" data-i="p9View"></button></div>
+  <div class="piStat"><span data-i="premium"></span><b id="p9Premium">—</b><small data-i="p9PremiumNote"></small></div>
+  <div class="piStat"><span data-i="p9Streak"></span><b id="p9Streak">0</b><small id="p9Daily"></small></div>
+ </div>
+ <div class="rowbtns"><button class="btn" id="p9Sign" type="button" data-i="signIn"></button>
+ <button class="btn2" id="p9Share" type="button" data-i="p9ShareApp"></button>
+ <button class="btnGhost" id="p9Recover" type="button" data-i="p9Recover"></button></div>
+ <p class="note" id="p9Incomplete"></p>
+ <h3 data-i="p9Checklist"></h3><ul class="piCheck">
+  <li data-i="p9Check1"></li><li data-i="p9Check2"></li><li data-i="p9Check3"></li><li data-i="p9Check4"></li>
+ </ul>
+ <p class="note" data-i="p9CheckNote"></p>
+ <h3 data-i="p9Learn"></h3><p class="note" data-i="p9InviteNote"></p><p class="note" data-i="p9StakeNote"></p>
+ <h3 data-i="p9Ads"></h3><p class="note" data-i="p9AdsNote"></p>
+ <label class="note"><input type="checkbox" id="p9AdConsent"> <span data-i="p9AdConsent"></span></label>
+ <div class="rowbtns"><button class="btn2" id="p9Rewarded" type="button" data-i="p9Rewarded"></button>
+ <button class="btnGhost" id="p9Interstitial" type="button" data-i="p9Interstitial"></button></div>
+ <p class="note" id="p9AdStatus"></p>
+ <label class="note"><input type="checkbox" id="p9AnalyticsConsent"> <span data-i="p9AnalyticsConsent"></span></label>
+ <div id="p9AdminAnalytics"></div>
+ <div id="p9DevBox" style="display:none"><h3 data-i="p9Sandbox"></h3><p class="note" data-i="p9SandboxNote"></p>
+ <button class="btnGhost" id="p9SandboxToggle" type="button" data-i="p9SandboxToggle"></button></div>
+</section>
+<h2 class="sec">π <span data-i="p9Eco"></span></h2><p class="note" data-i="p9EcoNote"></p>
+<div class="grid" id="p9EcoGrid"></div>
+<div class="card"><h3 data-i="p9QrTitle"></h3><p data-i="p9QrNote"></p>
+<label data-i="p9WalletAddr"></label><input id="p9Wallet" autocomplete="off" spellcheck="false" placeholder="G...">
+<label data-i="businessName"></label><input id="p9ShopName">
+<div class="rowbtns"><button class="btn" id="p9QrMake" type="button" data-i="p9QrMake"></button></div>
+<p class="note" data-i="p9QrWarn"></p></div>
+<div class="free"><h2 class="sec" style="margin-top:0">🎁 <span data-i="freeDaily"></span></h2>
     <p><b data-i="freeToday"></b>: <span id="freeName"></span></p>
     <pre class="tpl" id="freeTpl"></pre>
     <div class="rowbtns"><button class="btn2" id="freeCopy" type="button" data-i="copy"></button></div>
@@ -345,7 +391,7 @@ img[loading=lazy]{background:var(--soft)}
   <div class="edpanel"><h3>🗓️ <span data-i="contentPlanner"></span></h3><p class="note" data-i="plannerNote"></p>
     <div class="edgrid"><div><label data-i="projectName"></label><input type="text" id="planTitle"></div>
     <div><label data-i="schedulePost"></label><input type="datetime-local" id="planWhen" style="width:100%"></div>
-    <div><label data-i="category"></label><select id="planChannel"><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option><option>LinkedIn</option><option>X</option><option>Telegram</option></select></div></div>
+    <div><label data-i="category"></label><select id="planChannel"><option>Pi Community</option><option>Pi Merchant</option><option>Pi App</option><option>Nuqta Marketplace</option></select></div></div>
     <div class="edgrid"><div><label data-i="caption"></label><input type="text" id="planCaption" style="width:100%"></div>
     <div><label data-i="hashtags"></label><input type="text" id="planTags" style="width:100%" placeholder="#design #offer"></div></div>
     <div class="edbar"><button class="btn2" id="planAdd" type="button" data-i="schedulePost"></button>
@@ -589,7 +635,7 @@ img[loading=lazy]{background:var(--soft)}
   <h2 class="sec">🌐 <span data-i="language"></span> · <span data-i="theme"></span></h2>
   <p class="note" id="langNote"></p>
 </section>
-<section class="screen" id="scr-p7">
+<section class="screen" id="scr-p7"><div class="advancedExport"><b data-i="p9Advanced"></b><p class="note" data-i="p9AdvancedNote"></p></div>
   <h2 class="sec">🧑‍🤝‍🧑 <span data-i="collab"></span></h2>
   <p class="note" data-i="collabNote"></p>
   <div class="rowbtns">
@@ -724,7 +770,7 @@ D,80</textarea>
   </div>
   <textarea id="p7PresNotes" rows="2" style="width:min(720px,95%);border-radius:10px" placeholder="Presenter notes"></textarea>
 </div>
-<section class="screen" id="scr-p8">
+<section class="screen" id="scr-p8"><div class="advancedExport"><b data-i="p9Advanced"></b><p class="note" data-i="p9AdvancedNote"></p></div>
   <h2 class="sec">🧰 <span data-i="studio8"></span></h2>
   <p class="note" data-i="phase8Note"></p>
   <p class="note" data-i="localizationNote"></p>
@@ -1094,7 +1140,7 @@ async function postJSON(url,body){const r=await fetch(url,{method:"POST",headers
 function piReady(){return !!(window.Pi&&Pi.init&&Pi.createPayment)}
 async function piAuth(){
  if(!piReady()){toast(t("piOnly"));return null}
- try{Pi.init({version:"2.0",sandbox:false});
+ try{Pi.init({version:"2.0",sandbox:localStorage.getItem("psd-pi-sandbox")==="1"});
  const auth=await Pi.authenticate(["username","payments"],onIncomplete);
  username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();if(window.p5OnSignIn)p5OnSignIn();return auth;
  }catch(e){toast(t("error"));return null}
@@ -5596,6 +5642,119 @@ function p8Init(){
 }
 document.addEventListener("DOMContentLoaded",p8Init);
 
+</script>
+<script>
+/* Phase 9 Pi ecosystem refocus */
+(function(){
+const EN={"p9Dash": "Pioneer dashboard", "p9Pioneer": "Pioneer", "p9View": "View", "p9PremiumNote": "Premium templates & packs", "p9Streak": "Daily streak", "p9ShareApp": "Share Nuqta", "p9Recover": "Check incomplete payment", "p9Checklist": "Pi readiness checklist (education only)", "p9Check1": "Complete Pi KYC in the Pi app when Pi invites you.", "p9Check2": "Finish your Mainnet Checklist in the Pi app.", "p9Check3": "Confirm your Mainnet Wallet inside Pi Browser and keep your passphrase private — never enter it here.", "p9Check4": "Use Pi Browser for sign-in and payments; browse and design free anywhere.", "p9CheckNote": "Nuqta cannot see or change your KYC, checklist, wallet or balance. Follow only official Pi app guidance.", "p9Learn": "Learn the ecosystem", "p9InviteNote": "App Invite Rewards: inviting Pioneers to Pi apps may earn rewards only under Pi's current official rules and eligibility. Nuqta does not guarantee any reward.", "p9StakeNote": "Community staking, when offered by Pi, locks Pi to support an app under Pi's rules and lockup terms. It is not a Nuqta investment and returns are never guaranteed here.", "p9Ads": "Pi Ads (optional)", "p9AdsNote": "Rewarded ad unlocks 24 hours of Premium only after Pi server verification. Max 3 rewarded and 2 interstitial ads per day in Nuqta.", "p9AdConsent": "I agree to watch a Pi ad", "p9Rewarded": "Watch rewarded ad", "p9Interstitial": "Show interstitial ad", "p9AnalyticsConsent": "Allow anonymous aggregate usage counts (no username, no design content)", "p9Sandbox": "Developer Sandbox / Testnet", "p9SandboxNote": "Developer only. Sandbox uses Testnet Pi with no real value. Turn it off before real Mainnet payments.", "p9SandboxToggle": "Toggle Sandbox and reload", "p9Eco": "Pi ecosystem kits", "p9EcoNote": "Original templates for Pi merchants, creators and communities. Nominative text only; Nuqta is independent and not endorsed by Pi Network.", "p9QrTitle": "Pi payment QR poster", "p9QrNote": "Create a poster with a QR code for your own wallet address. Nuqta never holds your Pi or keys.", "p9WalletAddr": "Your Pi wallet address", "p9QrMake": "Create QR poster", "p9QrWarn": "Verify every character before printing or sharing. Anyone can copy a poster; only share your public address, never your passphrase.", "p9Advanced": "Advanced export-only tools", "p9AdvancedNote": "These tools stay inside Nuqta and only download files you choose. Nuqta does not redirect you to external services, send email, host websites, or take non-Pi payments.", "p9InBrowser": "You are in Pi Browser: sign-in, payments and Pi Ads can work here.", "p9OutBrowser": "Outside Pi Browser: browse the catalog and use the free editor. Sign-in, payments and Pi Ads work only inside Pi Browser.", "p9Signed": "Signed in with Pi", "p9NotSigned": "Not signed in", "p9PayReady": "Payment readiness: sign in inside Pi Browser", "p9PayReady2": "Ready for Pi payments in this app", "p9DailyDone": "Daily template done today ✓", "p9DailyTodo": "Open today's free template to keep your streak", "p9NoIncomplete": "No incomplete payment reported in this session.", "p9IncompleteFound": "An incomplete Pi payment was found and sent to Nuqta's server for completion. Do not pay again for the same item.", "p9AdUnavailable": "Pi Ads are not available here. Update Pi Browser or try later.", "p9AdNeedConsent": "Please tick the ad consent box first.", "p9AdCap": "Daily ad limit reached in Nuqta.", "p9AdRewarded": "Reward verified by Pi: 24 hours of Premium unlocked.", "p9AdNotVerified": "Ad finished but Pi did not verify a reward, so nothing was unlocked.", "p9SandboxOn": "SANDBOX / TESTNET MODE — no real Pi", "p9Quality": "Directory quality checklist", "p9EcoApply": "Open in editor", "ecoMerchant": "Pi merchant shop kit", "ecoMerchantD": "Shop cover, offer and price pages for a Pi-accepting merchant.", "ecoCommunity": "Pi community post & event", "ecoCommunityD": "Announcement and event pages for a Pioneer community.", "ecoListing": "Pi app listing kit", "ecoListingD": "Listing cover, feature and screenshot-style pages for a Pi app.", "ecoHackathon": "Pi hackathon pitch", "ecoHackathonD": "Problem, solution, demo and roadmap pitch pages.", "ecoProfile": "Pioneer profile card", "ecoProfileD": "A shareable card with your Pi username and what you offer.", "ecoPrice": "Pi commerce price list & menu", "ecoPriceD": "Clear Pi prices for products and services.", "ecoAccept": "Pi accepted here sign", "ecoAcceptD": "A printable sign saying Pi is accepted here.", "ecoQr": "Pi payment QR poster", "ecoQrD": "Poster layout for your own verified wallet QR code."},AR={"p9Dash": "لوحة Pioneer", "p9Pioneer": "Pioneer", "p9View": "عرض", "p9PremiumNote": "قوالب وحزم Premium", "p9Streak": "سلسلة الأيام", "p9ShareApp": "شارك Nuqta", "p9Recover": "فحص دفعة غير مكتملة", "p9Checklist": "قائمة الجاهزية في Pi (تعليم فقط)", "p9Check1": "أكمل KYC في تطبيق Pi عندما تدعوك Pi.", "p9Check2": "أنهِ قائمة Mainnet في تطبيق Pi.", "p9Check3": "أكد محفظة Mainnet داخل Pi Browser واحفظ عبارة المرور سرية — لا تدخلها هنا أبدًا.", "p9Check4": "استخدم Pi Browser للدخول والدفع؛ وتصفح وصمم مجانًا من أي مكان.", "p9CheckNote": "لا تستطيع Nuqta رؤية أو تغيير KYC أو القائمة أو المحفظة أو الرصيد. اتبع إرشادات تطبيق Pi الرسمية فقط.", "p9Learn": "تعلم المنظومة", "p9InviteNote": "مكافآت دعوة التطبيقات: قد تمنح دعوة Pioneers إلى تطبيقات Pi مكافآت فقط وفق قواعد Pi الرسمية الحالية والأهلية. لا تضمن Nuqta أي مكافأة.", "p9StakeNote": "الستيكينغ المجتمعي، عند عرضه من Pi، يقفل Pi لدعم تطبيق وفق قواعد Pi وشروط القفل. ليس استثمارًا من Nuqta ولا عوائد مضمونة هنا.", "p9Ads": "إعلانات Pi (اختيارية)", "p9AdsNote": "الإعلان المكافئ يفتح Premium لمدة 24 ساعة فقط بعد تحقق خادم Pi. الحد في Nuqta: 3 إعلانات مكافئة وإعلانان بينيان يوميًا.", "p9AdConsent": "أوافق على مشاهدة إعلان Pi", "p9Rewarded": "شاهد إعلانًا مكافئًا", "p9Interstitial": "اعرض إعلانًا بينيًا", "p9AnalyticsConsent": "اسمح بعدّ استخدام مجهول مجمع (دون اسم مستخدم أو محتوى تصميم)", "p9Sandbox": "Sandbox / Testnet للمطور", "p9SandboxNote": "للمطور فقط. يستخدم Sandbox عملة Testnet بلا قيمة حقيقية. أوقفه قبل دفعات Mainnet الحقيقية.", "p9SandboxToggle": "بدّل Sandbox وأعد التحميل", "p9Eco": "حزم منظومة Pi", "p9EcoNote": "قوالب أصلية لتجار ومبدعي ومجتمعات Pi. نص وصفي فقط؛ Nuqta مستقلة وغير معتمدة من Pi Network.", "p9QrTitle": "ملصق QR للدفع بـ Pi", "p9QrNote": "أنشئ ملصقًا برمز QR لعنوان محفظتك. لا تحتفظ Nuqta بعملاتك أو مفاتيحك أبدًا.", "p9WalletAddr": "عنوان محفظة Pi الخاصة بك", "p9QrMake": "أنشئ ملصق QR", "p9QrWarn": "تحقق من كل حرف قبل الطباعة أو المشاركة. شارك العنوان العام فقط، ولا تشارك عبارة المرور أبدًا.", "p9Advanced": "أدوات متقدمة للتصدير فقط", "p9AdvancedNote": "تبقى هذه الأدوات داخل Nuqta وتنزّل فقط الملفات التي تختارها. لا تعيد Nuqta توجيهك لخدمات خارجية، ولا ترسل بريدًا، ولا تستضيف مواقع، ولا تقبل دفعًا غير Pi.", "p9InBrowser": "أنت داخل Pi Browser: يمكن أن يعمل الدخول والدفع وإعلانات Pi هنا.", "p9OutBrowser": "خارج Pi Browser: تصفح الكتالوج واستخدم المحرر المجاني. الدخول والدفع وإعلانات Pi تعمل فقط داخل Pi Browser.", "p9Signed": "مسجل الدخول بـ Pi", "p9NotSigned": "غير مسجل الدخول", "p9PayReady": "جاهزية الدفع: سجل الدخول داخل Pi Browser", "p9PayReady2": "جاهز لدفعات Pi في هذا التطبيق", "p9DailyDone": "أنجزت قالب اليوم ✓", "p9DailyTodo": "افتح قالب اليوم المجاني للحفاظ على السلسلة", "p9NoIncomplete": "لا دفعة غير مكتملة مبلغ عنها في هذه الجلسة.", "p9IncompleteFound": "وجدت دفعة Pi غير مكتملة وأُرسلت إلى خادم Nuqta لإكمالها. لا تدفع مرة أخرى للعنصر نفسه.", "p9AdUnavailable": "إعلانات Pi غير متاحة هنا. حدّث Pi Browser أو حاول لاحقًا.", "p9AdNeedConsent": "فعّل مربع موافقة الإعلان أولًا.", "p9AdCap": "بلغت حد الإعلانات اليومي في Nuqta.", "p9AdRewarded": "تحققت Pi من المكافأة: فُتح Premium لمدة 24 ساعة.", "p9AdNotVerified": "انتهى الإعلان لكن Pi لم تتحقق من مكافأة، فلم يُفتح شيء.", "p9SandboxOn": "وضع SANDBOX / TESTNET — لا Pi حقيقية", "p9Quality": "قائمة جودة الدليل", "p9EcoApply": "افتح في المحرر", "ecoMerchant": "حزمة متجر تاجر Pi", "ecoMerchantD": "صفحات غلاف وعرض وأسعار لتاجر يقبل Pi.", "ecoCommunity": "منشور وفعالية مجتمع Pi", "ecoCommunityD": "صفحات إعلان وفعالية لمجتمع Pioneer.", "ecoListing": "حزمة إدراج تطبيق Pi", "ecoListingD": "صفحات غلاف ومزايا ولقطات لتطبيق Pi.", "ecoHackathon": "عرض هاكاثون Pi", "ecoHackathonD": "صفحات المشكلة والحل والعرض وخارطة الطريق.", "ecoProfile": "بطاقة ملف Pioneer", "ecoProfileD": "بطاقة قابلة للمشاركة باسم Pi وما تقدمه.", "ecoPrice": "قائمة أسعار وقائمة تجارة Pi", "ecoPriceD": "أسعار Pi واضحة للمنتجات والخدمات.", "ecoAccept": "لافتة نقبل Pi هنا", "ecoAcceptD": "لافتة قابلة للطباعة تقول إن Pi مقبولة هنا.", "ecoQr": "ملصق QR للدفع بـ Pi", "ecoQrD": "تصميم ملصق لرمز QR محفظتك المتحقق منه."};
+LANGS.forEach(l=>Object.assign(DICT[l[0]],EN));Object.assign(DICT.ar,AR);
+const $9=s=>document.querySelector(s);
+let p9Features=[],p9Incomplete=null;
+const inPi=()=>/PiBrowser/i.test(navigator.userAgent)||p9Features.length>0;
+function p9Event(ev){if(!localStorage.getItem("psd-analytics-consent"))return;
+ fetch("/api/pi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"event",event:ev,consent:true})}).catch(()=>{})}
+window.p9Event=p9Event;
+function p9Streak(){const today=new Date().toISOString().slice(0,10);let d={};
+ try{d=JSON.parse(localStorage.getItem("psd-p9-streak")||"{}")}catch(e){}
+ return {n:d.n||0,done:d.last===today}}
+function p9TouchDaily(){const today=new Date().toISOString().slice(0,10);let d={};
+ try{d=JSON.parse(localStorage.getItem("psd-p9-streak")||"{}")}catch(e){}
+ if(d.last===today)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ d={last:today,n:d.last===y?(d.n||0)+1:1};localStorage.setItem("psd-p9-streak",JSON.stringify(d));p9Render()}
+const ECO=[["ecoMerchant","🛍️",12],["ecoCommunity","📣",6],["ecoListing","📱",20],["ecoHackathon","🚀",18],
+["ecoProfile","🪪",4],["ecoPrice","🧾",8],["ecoAccept","✅",3],["ecoQr","🔳",5]];
+function p9EcoApply(key){
+ if(!edProject)edProject=edLoadCurrent();edSnapshot();
+ const title=t(key),sub=t(key+"D"),W=1080,H=1350;
+ edProject=edNewProject(W,H,title);
+ edProject.pages[0].bg={type:"gradient",c1:"#fff7ea",c2:"#0e7c7b"};
+ edProject.pages[0].elements=[
+  edEl("shape",{shape:"circle",x:760,y:-120,w:460,h:460,fill:"#ffb703",opacity:.9}),
+  edEl("text",{text:"π",x:80,y:70,w:140,h:140,size:110,bold:true,color:"#0e7c7b"}),
+  edEl("text",{text:title,x:80,y:300,w:920,h:260,size:82,bold:true,color:"#24313a",align:RTL.has(lang)?"right":"left"}),
+  edEl("text",{text:sub,x:80,y:610,w:900,h:180,size:42,color:"#40525c",align:RTL.has(lang)?"right":"left"}),
+  edEl("shape",{shape:"badge",x:80,y:980,w:520,h:92,fill:"#ff7a59"}),
+  edEl("text",{text:"NUQTA · Pi",x:100,y:1002,w:480,h:52,size:38,bold:true,color:"#fff"}),
+  edEl("text",{text:"Independent app · not endorsed by Pi Network",x:80,y:1180,w:920,h:60,size:28,color:"#40525c",align:RTL.has(lang)?"right":"left"})];
+ edSel=null;edChanged();show("editor");p9Event("template_apply");toast(t("success"))}
+function p9RenderEco(){$9("#p9EcoGrid").innerHTML=ECO.map(e=>`<article class="card piEcoCard"><div class="emo">${e[1]}</div><h3>${esc(t(e[0]))}</h3><p>${esc(t(e[0]+"D"))}</p><div class="price">${fmtN(e[2])} π</div><button class="btn" type="button" data-p9eco="${e[0]}">${esc(t("p9EcoApply"))}</button></article>`).join("");
+ document.querySelectorAll("[data-p9eco]").forEach(b=>b.onclick=()=>p9EcoApply(b.dataset.p9eco))}
+function p9Render(){
+ const st=p9Streak();
+ $9("#p9BrowserStatus").textContent=inPi()?t("p9InBrowser"):t("p9OutBrowser");
+ $9("#p9User").textContent=username?"@"+username:t("p9NotSigned");
+ $9("#p9WalletReady").textContent=username?t("p9PayReady2"):t("p9PayReady");
+ $9("#p9Orders").textContent=fmtN((serverOrders||[]).length||(typeof orders==="function"?orders().length:0));
+ let projects=0;try{projects=(JSON.parse(localStorage.getItem("psd-editor-projects")||"[]")||[]).length}catch(e){}
+ $9("#p9Projects").textContent=fmtN(projects);
+ $9("#p9Market").textContent=fmtN(document.querySelectorAll("#marketGrid .card").length||0);
+ $9("#p9Premium").textContent=edPremiumUnlocked()?"⭐ ✓":"—";
+ $9("#p9Streak").textContent=fmtN(st.n);
+ $9("#p9Daily").textContent=st.done?t("p9DailyDone"):t("p9DailyTodo");
+ $9("#p9Incomplete").textContent=p9Incomplete?t("p9IncompleteFound"):t("p9NoIncomplete");
+ const sb=localStorage.getItem("psd-pi-sandbox")==="1";
+ $9("#p9Sandbox").style.display=sb?"":"none";$9("#p9Sandbox").textContent=t("p9SandboxOn");
+ $9("#p9DevBox").style.display=(username===ADMIN_USER||new URLSearchParams(location.search).get("dev")==="1")?"":"none";
+ $9("#p9AnalyticsConsent").checked=!!localStorage.getItem("psd-analytics-consent");
+ p9RenderEco()}
+window.p9Render=p9Render;
+const oldIncomplete=window.onIncomplete;
+window.onIncomplete=function(payment){p9Incomplete=payment||null;
+ if(payment&&payment.identifier)postJSON("/api/payments/complete",{paymentId:payment.identifier,txid:(payment.transaction&&payment.transaction.txid)||""}).catch(()=>{});
+ p9Render()};
+function p9AdCount(type){const k="psd-p9-ads-"+new Date().toISOString().slice(0,10);
+ let d={};try{d=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}return d[type]||0}
+function p9AdBump(type){const k="psd-p9-ads-"+new Date().toISOString().slice(0,10);
+ let d={};try{d=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}d[type]=(d[type]||0)+1;localStorage.setItem(k,JSON.stringify(d))}
+async function p9Ad(type){
+ const status=$9("#p9AdStatus");
+ if(!$9("#p9AdConsent").checked){status.textContent=t("p9AdNeedConsent");return}
+ if(p9AdCount(type)>=(type==="rewarded"?3:2)){status.textContent=t("p9AdCap");return}
+ if(!window.Pi||!Pi.Ads||!Pi.Ads.showAd||!p9Features.includes("ad_network")){status.textContent=t("p9AdUnavailable");return}
+ if(type==="rewarded"&&!accessToken){const a=await piAuth();if(!a)return}
+ try{
+  let ready=await Pi.Ads.isAdReady(type);
+  if(!ready.ready)await Pi.Ads.requestAd(type);
+  const res=await Pi.Ads.showAd(type);p9AdBump(type);
+  if(type==="rewarded"){
+   if(res.result!=="AD_REWARDED"||!res.adId){status.textContent=t("p9AdNotVerified");return}
+   const d=await apiAuth("/api/pi",{method:"POST",body:JSON.stringify({action:"rewarded",adId:res.adId})});
+   if(d&&d.rewarded){localStorage.setItem("psd-editor-premium","1");status.textContent=t("p9AdRewarded");p9Render()}
+   else status.textContent=t("p9AdNotVerified");
+  }else status.textContent=res.result||"";
+ }catch(e){status.textContent=t("p9AdUnavailable")}
+}
+async function p9AdminAnalytics(){if(username!==ADMIN_USER||!accessToken)return;
+ try{const d=await apiAuth("/api/pi?action=analytics");
+  $9("#p9AdminAnalytics").innerHTML="<h3>"+esc(t("analytics"))+"</h3><pre class=\"tpl\">"+esc(JSON.stringify(d.counts||{},null,2))+"</pre>";
+ }catch(e){}}
+function p9Init(){
+ document.querySelectorAll("[data-p9go]").forEach(b=>b.onclick=()=>show(b.dataset.p9go));
+ $9("#p9Sign").onclick=async()=>{await piAuth();p9Render();p9AdminAnalytics()};
+ $9("#p9Recover").onclick=async()=>{await piAuth();p9Render()};
+ $9("#p9Share").onclick=async()=>{const msg="Nuqta Service Desk — Pi services & design studio: "+location.origin+location.pathname;
+  try{if(window.Pi&&Pi.openShareDialog){Pi.openShareDialog("Nuqta Service Desk",msg);return}}catch(e){}
+  try{await navigator.clipboard.writeText(msg);toast(t("copied"))}catch(e){toast(msg)}};
+ $9("#p9Rewarded").onclick=()=>p9Ad("rewarded");
+ $9("#p9Interstitial").onclick=()=>p9Ad("interstitial");
+ $9("#p9AnalyticsConsent").onchange=e=>{if(e.target.checked)localStorage.setItem("psd-analytics-consent","1");
+  else localStorage.removeItem("psd-analytics-consent");p9Event("app_open")};
+ $9("#p9SandboxToggle").onclick=()=>{const on=localStorage.getItem("psd-pi-sandbox")==="1";
+  if(on)localStorage.removeItem("psd-pi-sandbox");else localStorage.setItem("psd-pi-sandbox","1");location.reload()};
+ $9("#p9QrMake").onclick=()=>{const addr=$9("#p9Wallet").value.trim(),shop=$9("#p9ShopName").value.trim();
+  if(!/^G[A-Z2-7]{55}$/.test(addr)){toast(t("p9QrWarn"));return}
+  p9EcoApply("ecoQr");
+  edProject.pages[0].elements.push(edEl("text",{text:shop||"Pi accepted here",x:80,y:820,w:920,h:70,size:44,bold:true,color:"#24313a"}));
+  edProject.pages[0].elements.push(edEl("qr",{text:addr,qr:qrEncode(addr),x:340,y:900,w:400,h:400}));
+  edProject.pages[0].elements.push(edEl("text",{text:addr,x:60,y:1310,w:960,h:40,size:22,color:"#40525c"}));
+  edChanged();p9Event("template_apply")};
+ const free=$9("#freeCopy");if(free)free.addEventListener("click",p9TouchDaily);
+ if(window.Pi&&Pi.nativeFeaturesList)Pi.nativeFeaturesList().then(f=>{p9Features=f||[];p9Render()}).catch(()=>p9Render());
+ const ls=$9("#langSel");if(ls)ls.addEventListener("change",()=>setTimeout(()=>{applyLang();p9Render()},50));
+ setInterval(()=>{if($9("#scr-home").classList.contains("on"))p9Render()},5000);
+ applyLang();p9Render();p9Event("app_open")}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",p9Init);else p9Init();
+})();
 </script>
 </body>
 </html>
