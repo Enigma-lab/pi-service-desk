@@ -113,3 +113,12 @@ Never ask users for recovery phrase or password. No KYC accounts, followers or f
 - Sandbox/Testnet toggle: developer-only (admin username or `?dev=1`), stored locally, reloads with `Pi.init({sandbox:true})`, persistent Testnet banner; off by default for Mainnet.
 - Privacy-minimal aggregate analytics (`functions/api/pi.js`): opt-in consent only, allowlisted events (app_open, template_apply, order_paid, marketplace_sale), daily counters in KV with no username/uid/IP/design content; admin-only aggregate view on the dashboard.
 - Limitations: ad availability/revenue depends on Pi Browser version and Ad Network approval; share dialog depends on SDK support; analytics counters are best-effort under KV eventual consistency; Phase 9 strings are Arabic + English with English fallback for the other 18 languages (dictionary parity kept).
+
+## Performance (Pi Browser)
+- English/Arabic dictionaries stay inline; the other 18 languages load on
+  demand from `/js/i18n/<lang>.js` (21–41KB each) and are cached by the
+  service worker after first use. UI falls back to English until a pack loads.
+- Pi SDK loads with `defer` (+ preconnect); phase 3/4/5 tool initialization
+  runs at idle time (max 900ms delay).
+- `_headers` sets revalidation for HTML/service worker, day/week caching with
+  stale-while-revalidate for language packs/assets, and `no-store` for `/api/*`.

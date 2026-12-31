@@ -1,0 +1,26 @@
+# Nuqta cache policy (Cloudflare Pages)
+# HTML shell: always revalidate so Pi Browser gets fresh app code.
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/privacy.html
+  Cache-Control: no-cache
+/terms.html
+  Cache-Control: no-cache
+/offline.html
+  Cache-Control: no-cache
+# Service worker must never be stuck in an HTTP cache.
+/sw.js
+  Cache-Control: no-cache
+# On-demand language packs: cache a day, refresh in background.
+/js/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# Icons/manifest assets: cache a week, refresh in background.
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# API responses (orders, payments, identity): never store.
+/api/*
+  Cache-Control: no-store

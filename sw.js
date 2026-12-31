@@ -6,7 +6,7 @@
    - Navigations are network-first, falling back to the cached shell, then
      the offline page.
    - Same-origin static assets are cache-first with background refresh. */
-const VERSION = "nuqta-v6-2027-01-01";
+const VERSION = "nuqta-v7-2027-01-01";
 const SHELL = [
   "/",
   "/index.html",
@@ -15,8 +15,6 @@ const SHELL = [
   "/offline.html",
   "/manifest.webmanifest",
   "/assets/icon-192.png",
-  "/assets/icon-512.png",
-  "/assets/icon-maskable-512.png",
   "/assets/apple-touch-icon.png",
 ];
 
