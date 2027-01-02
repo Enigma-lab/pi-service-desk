@@ -13,8 +13,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://sdk.minepi.com" crossorigin>
-<script defer src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="preconnect" href="https://sdk.minepi.com">
+<script defer src="https://sdk.minepi.com/pi-sdk.js" onload="window.__piSdkState='loaded'" onerror="window.__piSdkState='failed'"></script>
 <style>
 :root{--bg:#fff7ea;--card:#ffffff;--ink:#24313a;--muted:#6b7a83;--teal:#0e7c7b;--teal2:#0a5f5e;--coral:#ff7a59;--amber:#ffb703;--line:#f0dfc4;--soft:#e8f6f3;--shadow:0 10px 30px rgba(90,60,10,.12);--r:22px}
 [data-theme=dark]{--bg:#142126;--card:#1d2f36;--ink:#f4efe4;--muted:#b8c4c9;--line:#33505a;--soft:#23414a;--shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -1133,18 +1133,18 @@ function makeOrder(status){
 async function postJSON(url,body){const r=await fetch(url,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},accessToken?{Authorization:"Bearer "+accessToken}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error(url+" "+r.status);return r.json().catch(()=>({}))}
 function piReady(){return !!(window.Pi&&Pi.init&&Pi.createPayment)}
 function piAuthReady(){return !!(window.Pi&&Pi.init&&Pi.authenticate)}
-let piSdkPromise=null,piInitDone=false,piAuthPromise=null;
-function loadPiSdkOnce(){return new Promise(resolve=>{const sc=document.createElement("script");sc.src="https://sdk.minepi.com/pi-sdk.js";sc.async=true;let done=false;const fin=v=>{if(!done){done=true;resolve(v)}};sc.onload=()=>fin(piAuthReady());sc.onerror=()=>fin(false);document.head.appendChild(sc);setTimeout(()=>fin(piAuthReady()),8000)})}
+let piSdkPromise=null,piInitDone=false,piAuthPromise=null,piSdkDiag="pending";
+function loadPiSdkOnce(){return new Promise(resolve=>{const sc=document.createElement("script");sc.src="https://sdk.minepi.com/pi-sdk.js?nuqta="+Date.now();sc.async=true;let done=false;const fin=v=>{if(!done){done=true;if(v)piSdkDiag="loaded";resolve(v)}};sc.onload=()=>fin(piAuthReady());sc.onerror=()=>{piSdkDiag="failed";fin(false)};document.head.appendChild(sc);setTimeout(()=>{if(!piAuthReady())piSdkDiag="timeout";fin(piAuthReady())},25000)})}
 async function ensurePiSdk(){
- if(piAuthReady())return true;
+ if(piAuthReady()){piSdkDiag="loaded";return true}
  if(!piSdkPromise)piSdkPromise=(async()=>{
-  /* The deferred SDK script in <head> may still be loading, or may have
-     failed/blocked inside Pi Browser (e.g. via a PiNet bookmark). Wait
-     briefly for it, then inject a fresh copy and retry once, instead of
-     wrongly telling a Pi Browser user that payment needs Pi Browser. */
-  for(let i=0;i<30&&!piAuthReady();i++)await new Promise(r=>setTimeout(r,100));
-  if(piAuthReady())return true;
-  if(await loadPiSdkOnce())return true;
+  /* The deferred head SDK is ~1.1 MB. Wait for that single copy (up to 25s)
+     instead of injecting competing copies that each timed out at 8s inside
+     Pi Browser. Only if it actually errored/timed out, inject one
+     cache-busted copy, bypassing any poisoned cache entry. */
+  for(let i=0;i<250&&!piAuthReady()&&window.__piSdkState!=="failed";i++)await new Promise(r=>setTimeout(r,100));
+  if(piAuthReady()){piSdkDiag="loaded";return true}
+  piSdkDiag=window.__piSdkState==="failed"?"failed":"timeout";
   return loadPiSdkOnce();
  })().finally(()=>{piSdkPromise=null});
  return piSdkPromise;
@@ -1152,11 +1152,11 @@ async function ensurePiSdk(){
 async function piAuth(){
  if(piAuthPromise)return piAuthPromise;
  piAuthPromise=(async()=>{
- if(!(await ensurePiSdk())){toast(t("piSignInLoad"));return null}
- try{if(!piInitDone){Pi.init({version:"2.0",sandbox:localStorage.getItem("psd-pi-sandbox")==="1"});piInitDone=true}
+ if(!(await ensurePiSdk())){toast(t("piSignInLoad")+" ("+piSdkDiag+")");return null}
+ try{if(!piInitDone){await Pi.init({version:"2.0",sandbox:localStorage.getItem("psd-pi-sandbox")==="1"});piInitDone=true}
  const auth=await Pi.authenticate(["username","payments"],onIncomplete);
  username=(auth&&auth.user&&auth.user.username)||"";accessToken=(auth&&auth.accessToken)||"";if(pendingIncomplete){const pi=pendingIncomplete;pendingIncomplete=null;postJSON("/api/payments/complete",{paymentId:pi.identifier,txid:(pi.transaction&&pi.transaction.txid)||""}).catch(()=>{})}renderUser();loadServerOrders();loadSellerOrders();edLoadServerProjects();edRestorePremium();if(window.p4OnSignIn)p4OnSignIn();if(window.p5OnSignIn)p5OnSignIn();return auth;
- }catch(e){toast(t("error"));return null}
+ }catch(e){toast(t("error")+" ("+((e&&e.message)||e)+")");return null}
  })().finally(()=>{piAuthPromise=null});
  return piAuthPromise;
 }
@@ -3200,7 +3200,7 @@ function init(){
  $("#openDesign").onclick=()=>show("design");
  ["#briefQty","#briefRush","#briefSource"].forEach(id=>$(id).onchange=refreshDesignPrice);
  $("#backBtn").onclick=()=>show(current&&current.design?"design":"services");
- $("#signBtn").onclick=piAuth;
+ $("#signBtn").onclick=piAuth;ensurePiSdk();
  $("#sellerRefresh").onclick=()=>{loadSellerOrders();loadServerOrders()};
  $("#sellerFilter").onchange=renderSeller;
  $("#sellerOpen").onclick=()=>{show("orders");loadSellerOrders()};

@@ -6,7 +6,7 @@
    - Navigations are network-first, falling back to the cached shell, then
      the offline page.
    - Same-origin static assets are cache-first with background refresh. */
-const VERSION = "nuqta-v7-2027-01-01";
+const VERSION = "nuqta-v8-2027-01-02";
 const SHELL = [
   "/",
   "/index.html",
@@ -49,11 +49,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(req));
     return;
   }
-  // Pi SDK and any cross-origin request: network only, never cached.
-  if (url.origin !== self.location.origin) {
-    event.respondWith(fetch(req));
-    return;
-  }
+  // Pi SDK and any cross-origin request: do NOT intercept. Let the browser
+  // load sdk.minepi.com natively (HTTP cache, no opaque SW fetch), which
+  // Pi Browser WebView can otherwise fail for the SDK script.
+  if (url.origin !== self.location.origin) return;
   // Page navigations: network-first so users get fresh HTML when online.
   if (req.mode === "navigate") {
     event.respondWith(
